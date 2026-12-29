@@ -1,6 +1,6 @@
 // Permite abrir la app sin conexión.
 // La página se pide siempre a la red, y solo si no responde se usa la copia guardada: así las mejoras llegan solas.
-const CACHE = 'escaner-v1';
+const CACHE = 'escaner-v2';
 const BASE = ['./', 'manifest.webmanifest', 'iconos/icono-192.png', 'iconos/icono-512.png'];
 const FIJOS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net']; // tipografía y detector de bordes: no cambian
 

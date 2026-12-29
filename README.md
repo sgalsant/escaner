@@ -14,24 +14,27 @@ Toda la app está en [`index.html`](index.html). Se usa desde el navegador y tam
 - **Quita sombras** y deja el fondo blanco.
 - **En Fotocopia**, borra la cuadrícula o las líneas del cuaderno, repasa los bordes claros de las tablas y convierte las fotos en trama de puntos.
 - **Escanea por lotes:** se eligen varias fotos y se procesan solas, una tras otra.
-- **Guarda** todas las páginas en un PDF, o cada una como imagen.
+- **Cámara continua:** muestra el contorno de la hoja en directo, avisa si falta luz o hay que acercarse y puede disparar sola en cada hoja.
+- **Avisa de las fotos borrosas o lejanas** y permite repetirlas sin que la página pierda su sitio.
+- **Guarda** todas las páginas en un PDF, o cada una como imagen, y las **comparte** con otras aplicaciones.
+- **Conserva el documento** en el dispositivo aunque se cierre la app.
 
 ## Cómo se usa
 
-1. Pulsa **Hacer foto**, o **Elegir varias** para tomarlas de la galería.
+1. Pulsa **Hacer foto**, **Varias hojas seguidas** para usar la cámara continua o **Elegir varias** para tomarlas de la galería.
 2. Espera a que terminen de procesarse.
-3. Toca una página si quieres corregirla: esquinas, giro, filtro o contraste.
-4. Pulsa **Guardar PDF**.
+3. Toca una página si quieres corregirla: esquinas, giro, filtro o contraste. En **⋯** están las demás opciones: mover, repetir la foto, guardar como imagen o borrar.
+4. Ponle un nombre y pulsa **PDF** para guardarlo o **Compartir** para enviarlo por WhatsApp, Gmail u otra aplicación.
 
-Las páginas se pierden al cerrar la pestaña, así que guarda el PDF antes de salir.
+El documento se guarda en el dispositivo hasta que se pulsa **Nuevo**. El navegador puede borrarlo si se limpian sus datos, así que conviene guardar el PDF de lo importante.
 
 | Filtro | Para qué sirve |
 |---|---|
-| Fotocopia | Texto en blanco y negro. Es el que menos ocupa en el PDF. |
-| Grises | Lápiz, sellos y fotos. |
-| Color | Hojas con recuadros, dibujos o tinta de color. Conserva la cuadrícula del cuaderno. |
+| Color | El inicial. Letra suave y colores del papel. Ocupa alrededor de 1 MB por página. |
+| Grises | Igual, sin color. |
+| Fotocopia | Blanco y negro puro. Es el que menos ocupa, pero la letra poco nítida sale más gruesa. |
 
-En **Ajustes** se elige la calidad (300 o 200 ppp en A4), si los folios se ajustan a la proporción A4 y si se revisa cada foto antes de añadirla.
+En **Ajustes** se elige la calidad (300 o 200 ppp en A4), si los folios se ajustan a la proporción A4 y si cada foto se ajusta a mano antes de añadirla.
 
 ## Instalarla
 
@@ -53,7 +56,7 @@ También se puede usar sin instalar: descarga `index.html` y ábrelo con el nave
 
 ## Privacidad
 
-Las fotos se procesan en el propio dispositivo y no se envían a ningún sitio. La página sí descarga de internet la tipografía (Google Fonts) y un detector de bordes opcional (jsDelivr). Una vez descargados, quedan guardados para usarlos sin conexión; si faltan, la app funciona igual con su propio detector.
+Las fotos se procesan y se guardan en el propio dispositivo, y no se envían a ningún sitio salvo que se compartan. La cámara solo se usa mientras está abierta en pantalla. La página sí descarga de internet la tipografía (Google Fonts) y un detector de bordes opcional (jsDelivr). Una vez descargados, quedan guardados para usarlos sin conexión; si faltan, la app funciona igual con su propio detector.
 
 ## Publicarla con GitHub Pages
 
