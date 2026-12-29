@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escáner fotocopia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+/* VOICE: herramienta precisa y tranquila, como el panel de una fotocopiadora de oficina.
+   IDEA: el cristal de una copiadora: la foto se apoya sobre vidrio oscuro y sale como hoja blanca.
+   PICTURE: el propio escáner (lienzo con esquinas arrastrables y vista previa) es la imagen.
+   COLOUR and TYPE: papel blanco, grafito del cristal, bermellón del botón de inicio; Archivo 800 + Archivo.
+   LAYOUT: cabecera mínima, escena a pantalla completa, controles abajo al alcance del pulgar. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#111214);--ink:light-dark(#17191d,#eeeef0);--mute:light-dark(#62656c,#9a9da4);--glass:#1c1e22;--line:light-dark(#dcdad4,#2b2d32);--card:light-dark(#fff,#1a1b1f);--acc:#e8431c;--acc2:light-dark(#c9360f,#ff6a42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button,.btn{font:600 15px/1 Archivo,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;user-select:none}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.go:active{background:var(--acc2)}
+button:disabled{opacity:.45;cursor:default}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);border-bottom:1px solid var(--line)}
+.logo{font:800 20px/1 Archivo,sans-serif;letter-spacing:-.02em;margin-right:auto;display:flex;align-items:center;gap:8px}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--acc);display:inline-block}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.view{display:none;flex:1;flex-direction:column;min-height:0}
+.view.on{display:flex}
+.stage{position:relative;flex:1;min-height:300px;background:var(--glass);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:12px}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#out{flex:none;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+*{touch-action:manipulation}
+.tog[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(4vw,14px);border-top:1px solid var(--line);background:var(--bg)}
+.bar .go{margin-left:auto}
+.ctrl{padding:12px max(4vw,14px) 0;display:grid;gap:12px;background:var(--bg)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg button{padding:0 6px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sl{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
+.sl input{flex:1;accent-color:var(--acc);height:44px}
+.sl output{width:3ch;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+/* inicio */
+.home{flex:1;display:grid;place-items:center;padding:24px max(5vw,16px)}
+.sheet{width:min(440px,100%);text-align:center}
+.bed{position:relative;aspect-ratio:4/3;border-radius:18px;background:var(--glass);overflow:hidden;margin-bottom:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.bed .paper{position:absolute;left:22%;top:12%;width:56%;height:76%;background:#fff;border-radius:3px;transform:rotate(-6deg);box-shadow:0 14px 24px rgba(0,0,0,.5);padding:12% 10%;display:grid;gap:7%;align-content:start}
+.bed .paper b{display:block;height:6px;border-radius:3px;background:#2a2c31}
+.bed .paper b:nth-child(1){width:60%;height:9px}.bed .paper b:nth-child(3){width:85%}.bed .paper b:nth-child(5){width:70%}
+.bed .corner{position:absolute;width:16px;height:16px;border-radius:50%;border:3px solid var(--acc);background:rgba(232,67,28,.25)}
+.bed .light{position:absolute;left:0;right:0;height:22%;background:linear-gradient(180deg,transparent,rgba(255,255,255,.22),transparent);animation:scan 3.2s ease-in-out infinite alternate}
+@keyframes scan{from{top:-22%}to{top:100%}}
+@media(prefers-reduced-motion:reduce){.bed .light{animation:none;top:40%}}
+h1{font:800 clamp(30px,6vw,42px)/1.05 Archivo,sans-serif;letter-spacing:-.025em;margin:0 0 10px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 auto 22px;max-width:36ch}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts .btn{min-height:54px;font-size:16px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.tips{font-size:14px;color:var(--mute);margin:18px 0 0}
+/* documento */
+.doc{flex:1;overflow:auto;padding:16px max(4vw,14px)}
+.doc h2{font:800 26px/1.1 Archivo,sans-serif;margin:0 0 4px;letter-spacing:-.02em}
+.doc p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.pg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px}
+.pg .im{aspect-ratio:1/1.3;background:var(--glass);border-radius:8px;display:grid;place-items:center;overflow:hidden;position:relative}
+.pg img{max-width:100%;max-height:100%;background:#fff}
+.pg .n{position:absolute;left:6px;top:6px;background:var(--acc);color:#fff;font:800 13px/1 Archivo;padding:5px 7px;border-radius:6px}
+.pg .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.pg .row button{padding:0;min-height:40px;font-size:14px}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.busy{position:absolute;inset:0;display:none;place-items:center;background:rgba(20,21,24,.55);color:#fff;font-weight:600}
+.busy.on{display:grid}
+.note{font-size:13px;color:var(--mute);padding:0 max(4vw,14px) 10px;background:var(--bg)}
+@media(max-width:600px){.bar button{flex:1 1 auto;padding:0 10px}.bar .go{margin-left:0;flex-basis:100%}}
+
+.set{display:grid;gap:10px;margin:0 0 16px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.set summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;list-style:none}
+.set summary::-webkit-details-marker{display:none}
+.set summary::after{content:'Cambiar';margin-left:auto;font-weight:400;font-size:14px;color:var(--acc2)}
+.set[open] summary::after{content:'Cerrar'}
+.mli{margin:0;font-size:13px;color:var(--mute)}
+.mli:empty{display:none}
+.set .lbl{font-size:13px;color:var(--mute);margin-bottom:-4px}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.seg3 button,.seg2 button{padding:0 6px;font-size:14px}
+.seg3 button[aria-pressed=true],.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.sr{display:flex;flex-wrap:wrap;gap:8px}
+.sr button{flex:1 1 auto}
+.pg .im{border:0;padding:0;width:100%;min-height:0;cursor:pointer}
+.pg .stt{position:absolute;inset:auto 6px 6px 6px;background:rgba(20,21,24,.82);color:#fff;font:600 13px/1 Archivo,system-ui,sans-serif;padding:7px;border-radius:6px;text-align:center}
+.pg .stt.err{background:var(--acc)}
+.pg .wr{position:absolute;right:6px;top:6px;background:#fff;color:#7a2a12;font:600 12px/1 Archivo,system-ui,sans-serif;padding:5px 6px;border-radius:6px;border:1px solid var(--acc)}
+.pg.wk .im{animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.65}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.pg.wk .im{animation:none}}
+.pg .row.r2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pg .row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bigcam{flex:1 1 100%;min-height:54px;font-size:17px}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="logo"><i></i>Fotocopia</span>
+  <button id="bDoc" disabled>Documento · <span id="count">0</span></button>
+</header>
+
+<main>
+  <section class="view on" id="v-home">
+    <div class="home"><div class="sheet">
+      <div class="bed" aria-hidden="true">
+        <div class="paper"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+        <span class="corner" style="left:19%;top:16%"></span><span class="corner" style="left:70%;top:8%"></span>
+        <span class="corner" style="left:77%;top:80%"></span><span class="corner" style="left:26%;top:87%"></span>
+        <div class="light"></div>
+      </div>
+      <h1>Fotografía papeles, llévate un PDF limpio</h1>
+      <p class="lead">Haz fotos seguidas o elige muchas de la galería. Cada una se recorta, endereza, aplana y limpia sola mientras sigues trabajando.</p>
+      <div class="acts">
+        <label class="btn go">Hacer foto<input class="vh" type="file" accept="image/*" capture="environment" data-pick></label>
+        <label class="btn">Elegir varias<input class="vh" type="file" accept="image/*" multiple data-pick></label>
+      </div>
+      <label class="chk" style="justify-content:center;margin-top:10px"><input type="checkbox" class="rev">Revisar cada foto antes de añadirla</label>
+      <p class="tips">Mejor resultado: el documento sobre una mesa oscura, buena luz y sin flash.</p>
+    </div></div>
+  </section>
+
+  <section class="view" id="v-crop">
+    <div class="stage" id="stCrop"><canvas id="cv"></canvas><div class="busy" id="busy1">Procesando…</div></div>
+    <p class="note" style="padding-top:10px">Lleva las esquinas a las puntas del papel. Los puntos blancos siguen la curva de cada borde: así se aplana una hoja doblada o la página de un libro.</p>
+    <div class="bar">
+      <button id="bCancel">Cancelar</button>
+      <button id="bAuto">Detectar</button>
+      <button id="bStraight">Bordes rectos</button>
+      <button id="bFull">Toda la foto</button>
+      <button class="go" id="bWarp">Aplicar</button>
+    </div>
+  </section>
+
+  <section class="view" id="v-filt">
+    <div class="stage" id="stF"><canvas id="out"></canvas><div class="busy" id="busy2">Procesando…</div></div>
+    <div class="ctrl">
+      <div class="seg" role="group" aria-label="Filtro">
+        <button data-m="copy" aria-pressed="true">Fotocopia</button>
+        <button data-m="gray" aria-pressed="false">Grises</button>
+        <button data-m="color" aria-pressed="false">Color</button>
+        <button data-m="orig" aria-pressed="false">Original</button>
+      </div>
+      <label class="sl"><span id="slName">Intensidad</span><input type="range" id="amt" min="0" max="100" value="55"><output id="amtV">55</output></label>
+    </div>
+    <div class="bar">
+      <button id="bBack">Ajustar esquinas</button>
+      <button id="bRot">Girar 90°</button>
+      <button id="bLines" class="tog" aria-pressed="true">Enderezar líneas</button>
+      <button class="go" id="bAdd">Añadir al documento</button>
+    </div>
+  </section>
+
+  <section class="view" id="v-doc">
+    <div class="doc">
+      <h2>Documento</h2>
+      <p id="docInfo"></p>
+      <details class="set" id="setBox">
+        <summary id="setSum">Ajustes</summary>
+        <div class="lbl">Filtro para las fotos nuevas</div>
+        <div class="seg3" id="segNew" role="group" aria-label="Filtro para las fotos nuevas">
+          <button data-m="copy">Fotocopia</button><button data-m="gray">Grises</button><button data-m="color">Color</button>
+        </div>
+        <div class="lbl">Calidad</div>
+        <div class="seg2" id="segQ" role="group" aria-label="Calidad">
+          <button data-q="max">Máxima · 300 ppp</button><button data-q="fast">Rápida · 200 ppp</button>
+        </div>
+        <label class="chk"><input type="checkbox" class="rev">Revisar cada foto antes de añadirla</label>
+        <label class="chk"><input type="checkbox" id="chkA4">Ajustar los folios a la proporción A4</label>
+        <p class="mli" id="mlInfo"></p>
+        <div class="sr"><button id="bAll">Aplicar el filtro a todas</button><button id="bNew">Nuevo documento</button></div>
+      </details>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="bar">
+      <label class="btn go bigcam">Hacer foto<input class="vh" type="file" accept="image/*" capture="environment" data-pick></label>
+      <label class="btn">Galería (varias)<input class="vh" type="file" accept="image/*" multiple data-pick></label>
+      <button id="bPdf">Guardar PDF</button>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script id="core">
+// ===== núcleo de procesado: se usa en la página y en el proceso en segundo plano (Worker) =====
+const MAXSRC = 5000;
+const mk = (w, h) => { if (typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; } return new OffscreenCanvas(w, h); };
+const inset = c => { const a = c.width * .003, b = c.height * .003; return [[a, b], [c.width - a, b], [c.width - a, c.height - b], [a, c.height - b]]; };
+function detect(c) {
+  // se prueban dos mapas: brillo, y brillo menos color (el papel es neutro aunque esté en sombra; la madera o la mesa no)
+  const k = Math.min(1, 360 / Math.max(c.width, c.height)), w = Math.max(2, Math.round(c.width * k)), h = Math.max(2, Math.round(c.height * k));
+  const t = mk(w, h), x = t.getContext('2d'); x.drawImage(c, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, N = w * h, g = new Float32Array(N), f = new Float32Array(N), nt = new Float32Array(N);
+  for (let i = 0; i < N; i++) { const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2], L = r * .299 + gg * .587 + b * .114, mx = Math.max(r, gg, b), ch = mx - Math.min(r, gg, b);
+    g[i] = L; f[i] = Math.max(0, L - 1.5 * ch); nt[i] = mx > 30 ? 255 * (1 - ch / mx) : 0; }
+  let best = null;
+  for (const feat of [g, f, nt]) { const r = detectOn(boxBlur(boxBlur(feat, w, h, 2), w, h, 2), w, h, k, c); if (r && (!best || r.score > best.score)) best = r; }
+  // si la mancha clara llega hasta los bordes de la foto, no es la hoja: se ha mezclado con la mesa
+  const hug = p => p[0] < c.width * .03 || p[1] < c.height * .03 || p[0] > c.width * .97 || p[1] > c.height * .97;
+  if (!best || best.c0.filter(hug).length > 1) { const l = detectLines(c); if (l) return l; if (!best || best.c0.filter(hug).length > 2) return null; }
+  return refineEdges(c, best.c0, best.d, .012) || { c: best.c, e: best.e };
+}
+// ---------- contorno fino: 31 puntos por borde, buscados en la foto a más resolución ----------
+const FS = Array.from({ length: 31 }, (_, i) => (i + 1) / 32);
+function refineEdges(src, c, coarse, reach, minV = 14, smooth = false) {
+  const k = Math.min(1, 1500 / Math.max(src.width, src.height)), w = Math.round(src.width * k), h = Math.round(src.height * k), t = mk(w, h), x = t.getContext('2d');
+  x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, f = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], mx = Math.max(r, g, b, 1), ch = mx - Math.min(r, g, b); f[i] = r * .299 + g * .587 + b * .114 + 90 * (1 - ch / mx); } // claro y sin color = papel
+  const S = boxBlur(f, w, h, 1), at = (px, py) => S[Math.min(h - 1, Math.max(0, py | 0)) * w + Math.min(w - 1, Math.max(0, px | 0))];
+  const mc = [0, 1].map(a => c.reduce((s, p) => s + p[a], 0) / 4 * k), R = Math.round(reach * Math.max(w, h));
+  const ed = E.map(([i, j], ei) => {
+    const P = c[i], Q = c[j], L = Math.hypot(Q[0] - P[0], Q[1] - P[1]) || 1; let n = [-(Q[1] - P[1]) / L, (Q[0] - P[0]) / L];
+    if (n[0] * ((P[0] + Q[0]) / 2 * k - mc[0]) + n[1] * ((P[1] + Q[1]) / 2 * k - mc[1]) < 0) n = [-n[0], -n[1]];
+    const off = coarse[ei].map(p => { const bx = p[0] * k, by = p[1] * k; let bv = 0, bd = null;
+      for (let q = -R; q <= R; q++) { let a = 0, b = 0; for (let m = 1; m <= 5; m++) { a += at(bx + n[0] * (q - m), by + n[1] * (q - m)); b += at(bx + n[0] * (q + m), by + n[1] * (q + m)); }
+        const v = (a - b) / 5 * (1 - .4 * Math.abs(q) / R); if (v > bv) { bv = v; bd = q; } }
+      return bv > minV ? bd : null; });
+    const ok = off.filter(v => v !== null).length; if (ok < 12) return coarse[ei].map(p => p.slice());
+    for (let q = 0; q < off.length; q++) if (off[q] === null) { let a = q, b = q; while (a >= 0 && off[a] === null) a--; while (b < off.length && off[b] === null) b++; off[q] = a < 0 ? off[b] : b >= off.length ? off[a] : (off[a] + off[b]) / 2; }
+    const pos = coarse[ei].map((p, q) => (p[0] * n[0] + p[1] * n[1]) * k + off[q]); // distancia a lo largo de la normal
+    const med = pos.map((_, q) => { const u = pos.slice(Math.max(0, q - 3), q + 4).map((v, z) => v - (Math.max(0, q - 3) + z - q) * (pos[Math.min(30, q + 3)] - pos[Math.max(0, q - 3)]) / (Math.min(30, q + 3) - Math.max(0, q - 3))).sort((a, b) => a - b); return u[u.length >> 1]; });
+    const sm = med.map((_, q) => { let s = 0, m = 0; for (let z = -1; z <= 1; z++) if (med[q + z] !== undefined) { const u = z ? 1 : 2; s += med[q + z] * u; m += u; } return s / m; });
+    if (smooth) { // canto poco visible: curva suave ajustada a todos los puntos, sin hacer caso a los que se salen
+      let wt = pos.map(() => 1), cf; for (let it = 0; it < 8; it++) { const A = Array.from({ length: 4 }, () => new Array(5).fill(0));
+          FS.forEach((f, q) => { const z = f * 2 - 1, b = [1, z, z * z, z * z * z]; for (let r = 0; r < 4; r++) { for (let u = 0; u < 4; u++) A[r][u] += wt[q] * b[r] * b[u]; A[r][4] += wt[q] * b[r] * pos[q]; } });
+          for (let r = 0; r < 4; r++) A[r][r] += r > 1 ? .5 : 1e-6;
+          for (let r = 0; r < 4; r++) for (let u = 0; u < 4; u++) if (u !== r) { const g = A[u][r] / A[r][r]; for (let v = r; v < 5; v++) A[u][v] -= g * A[r][v]; }
+          cf = A.map((r, i) => r[4] / r[i]); const ev = f => { const z = f * 2 - 1; return cf[0] + cf[1] * z + cf[2] * z * z + cf[3] * z * z * z; };
+          const re = pos.map((v, q) => Math.abs(v - ev(FS[q]))), md = Math.max(1, re.slice().sort((a, b) => a - b)[15]); wt = re.map(v => 1 / (1 + (v / md / 1.5) ** 4)); FS.forEach((f, q) => { sm[q] = ev(f); }); } }
+    return coarse[ei].map((p, q) => { const cur = (p[0] * n[0] + p[1] * n[1]) * k, m = (sm[q] - cur - 1.6) / k; return [p[0] + n[0] * m, p[1] + n[1] * m]; });
+  });
+  // esquinas: cruce de los tramos finales de los dos bordes vecinos (así da igual una punta doblada o grapada)
+  const fit = (pts) => { const mx = pts.reduce((s, p) => s + p[0], 0) / pts.length, my = pts.reduce((s, p) => s + p[1], 0) / pts.length; let a = 0, b = 0, e = 0; for (const p of pts) { a += (p[0] - mx) ** 2; b += (p[0] - mx) * (p[1] - my); e += (p[1] - my) ** 2; }
+    const th = .5 * Math.atan2(2 * b, a - e); return [mx, my, Math.cos(th), Math.sin(th)]; };
+  const cross = (a, b) => { const D = a[2] * b[3] - a[3] * b[2]; if (Math.abs(D) < .3) return null; const s = ((b[0] - a[0]) * b[3] - (b[1] - a[1]) * b[2]) / D; return [a[0] + a[2] * s, a[1] + a[3] * s]; };
+  const st = i => ed[i].slice(1, 8), en = i => ed[i].slice(23, 30), dg = Math.hypot(src.width, src.height);
+  const nc = [[st(0), st(3)], [en(0), st(1)], [en(2), en(1)], [st(2), en(3)]].map(([a, b], i) => { const p = cross(fit(a), fit(b)); return p && Math.hypot(p[0] - c[i][0], p[1] - c[i][1]) < dg * .03 ? p : c[i]; });
+  if (!convex(nc)) return null;
+  return { c: nc, d: ed, e: ed.map(p => [p[10], p[20]].map(q => q.slice())) }; // índices 10 y 20 ≈ 1/3 y 2/3
+}
+const chord = c => E.map(([i, j]) => FS.map(f => [c[i][0] + (c[j][0] - c[i][0]) * f, c[i][1] + (c[j][1] - c[i][1]) * f]));
+// ---------- papel sobre mesa clara: no hay contraste de color, pero el canto de la hoja deja una línea larga ----------
+function detectLines(c) {
+  const k = Math.min(1, 420 / Math.max(c.width, c.height)), w = Math.round(c.width * k), h = Math.round(c.height * k), t = mk(w, h), x = t.getContext('2d');
+  x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) g[i] = d[i * 4] * .299 + d[i * 4 + 1] * .587 + d[i * 4 + 2] * .114;
+  const s = boxBlur(g, w, h, 1);
+  const side = vert => { // vert: bordes izquierdo y derecho; si no, arriba y abajo
+    const A = vert ? h : w, B = vert ? w : h, at = (a, b) => vert ? a * w + b : b * w + a, D = new Float32Array(A * B);
+    for (let a = 0; a < A; a++) for (let b = 4; b < B - 4; b++) D[a * B + b] = s[at(a, b + 2)] + s[at(a, b + 3)] - s[at(a, b - 2)] - s[at(a, b - 3)];
+    const srt = Float32Array.from(D, Math.abs).sort(), tau = Math.max(4, srt[srt.length >> 1] * 1.6), Z = boxBlur(D, B, A, 1);
+    // a lo largo de un canto el salto de luz tiene siempre el mismo signo; el grano de la mesa se anula al sumar
+    const L = []; for (let deg = -16; deg <= 16; deg += .5) { const m = Math.tan(deg * Math.PI / 180);
+      for (let b0 = Math.round(B * .015); b0 < B * .985; b0 += 1) { let p = 0, n = 0, best = 0;
+        for (let a = 0; a < A; a += 2) { const b = Math.round(b0 + m * (a - A / 2)); if (b < 4 || b >= B - 4) { p = n = 0; continue; } const v = Math.max(-1.5, Math.min(1.5, Z[a * B + b] / tau)); p = Math.max(0, p + v - .4); n = Math.max(0, n - v - .4); if (p > best) best = p; if (n > best) best = n; }
+        const v = best * 2 / A; if (v > .16) L.push({ b0, m, v }); } }
+    const pick = sgn => { const cand = L.filter(l => sgn < 0 ? l.b0 < B * .45 : l.b0 > B * .55); if (!cand.length) return null; const top = Math.max(...cand.map(l => l.v)), ok = cand.filter(l => l.v > top * .6);
+      const out = ok.reduce((p, l) => (sgn < 0 ? l.b0 < p.b0 : l.b0 > p.b0) ? l : p), near = ok.filter(l => Math.abs(l.b0 - out.b0) < B * .025); return near.reduce((p, l) => l.v > p.v ? l : p); };
+    return [pick(-1), pick(1)];
+  };
+  const [T, Bt] = side(false), [L, R] = side(true); if (!T || !Bt || !L || !R) return null;
+  const X = (hl, vl) => { let y = h / 2, xx = 0; for (let i = 0; i < 30; i++) { xx = vl.b0 + vl.m * (y - h / 2); y = hl.b0 + hl.m * (xx - w / 2); } return [xx / k, y / k]; };
+  const q = [X(T, L), X(T, R), X(Bt, R), X(Bt, L)]; if (!convex(q)) return null;
+  const ar = Math.abs(q.reduce((z, p, i) => { const r = q[(i + 1) % 4]; return z + p[0] * r[1] - r[0] * p[1]; }, 0)) / 2; if (ar < c.width * c.height * .2) return null;
+  return refineEdges(c, q, chord(q), .03, 6, true) || { c: q };
+}
+function detectOn(g, w, h, k, c) {
+  const N = w * h, hist = new Array(256).fill(0); for (let i = 0; i < N; i++) hist[Math.min(255, g[i] | 0)]++;
+  let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sB = 0, wB = 0, bv = 0, th = 128;
+  for (let i = 0; i < 256; i++) { wB += hist[i]; if (!wB) continue; const wF = N - wB; if (!wF) break; sB += i * hist[i];
+    const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) ** 2; if (v > bv) { bv = v; th = i; } }
+  const lab = new Int32Array(N), stack = new Int32Array(N);
+  let id = 0, bestC = null;
+  for (let s = 0; s < N; s++) {
+    if (lab[s] || g[s] <= th) continue;
+    id++; let sp = 0, n = 0; stack[sp++] = s; lab[s] = id;
+    const C = { n: 0, a: [0, 0, 1e9], b: [0, 0, -1e9], c: [0, 0, -1e9], e: [0, 0, 1e9] };
+    while (sp) {
+      const p = stack[--sp], px = p % w, py = (p / w) | 0; n++;
+      const sxy = px + py, dxy = px - py;
+      if (sxy < C.a[2]) C.a = [px, py, sxy]; if (sxy > C.b[2]) C.b = [px, py, sxy];
+      if (dxy > C.c[2]) C.c = [px, py, dxy]; if (dxy < C.e[2]) C.e = [px, py, dxy];
+      if (px > 0 && !lab[p - 1] && g[p - 1] > th) { lab[p - 1] = id; stack[sp++] = p - 1; }
+      if (px < w - 1 && !lab[p + 1] && g[p + 1] > th) { lab[p + 1] = id; stack[sp++] = p + 1; }
+      if (py > 0 && !lab[p - w] && g[p - w] > th) { lab[p - w] = id; stack[sp++] = p - w; }
+      if (py < h - 1 && !lab[p + w] && g[p + w] > th) { lab[p + w] = id; stack[sp++] = p + w; }
+    }
+    C.n = n; C.id = id; if (!bestC || n > bestC.n) bestC = C;
+  }
+  if (!bestC || bestC.n < N * .08) return null;
+  const cs0 = [bestC.a, bestC.c, bestC.b, bestC.e].map(p => [p[0] + .5, p[1] + .5]);
+  const qa = Math.abs(cs0.reduce((s, p, i) => { const r = cs0[(i + 1) % 4]; return s + p[0] * r[1] - r[0] * p[1]; }, 0)) / 2;
+  if (qa < N * .1 || !convex(cs0)) return null;
+  const fill = Math.min(1, bestC.n / qa), score = bestC.n * fill * fill; // un papel llena bien su cuadrilátero
+  const mc = [cs0.reduce((s, p) => s + p[0], 0) / 4, cs0.reduce((s, p) => s + p[1], 0) / 4];
+  const cs = cs0.map(p => { const dx = mc[0] - p[0], dy = mc[1] - p[1], l = Math.hypot(dx, dy) || 1; return [p[0] + dx / l * 2.5, p[1] + dy / l * 2.5]; });
+  // seguir el contorno real del papel en cada borde (para hojas curvadas)
+  const bid = bestC.id, inC = (x, y) => { x |= 0; y |= 0; return x >= 0 && y >= 0 && x < w && y < h && lab[y * w + x] === bid; };
+  const e = E.map(([i, j]) => {
+    const P = cs[i], Q = cs[j], L = Math.hypot(Q[0] - P[0], Q[1] - P[1]);
+    let n = [-(Q[1] - P[1]) / L, (Q[0] - P[0]) / L];
+    if (n[0] * ((P[0] + Q[0]) / 2 - mc[0]) + n[1] * ((P[1] + Q[1]) / 2 - mc[1]) < 0) n = [-n[0], -n[1]];
+    return FS.map(f => {
+      const B = [P[0] + (Q[0] - P[0]) * f, P[1] + (Q[1] - P[1]) * f], M = L * .22; let hit = 0;
+      for (let dd = M; dd >= -M; dd -= .5) {
+        if (inC(B[0] + n[0] * dd, B[1] + n[1] * dd) && inC(B[0] + n[0] * (dd - 1), B[1] + n[1] * (dd - 1)) && inC(B[0] + n[0] * (dd - 2), B[1] + n[1] * (dd - 2))) { hit = dd; break; }
+      }
+      return [(B[0] + n[0] * hit) / k, (B[1] + n[1] * hit) / k];
+    });
+  });
+  const c1 = cs.map(p => [p[0] / k, p[1] / k]);
+  return { c: c1, c0: cs0.map(p => [p[0] / k, p[1] / k]), d: e, e: e.map(p => [p[10], p[20]]), score };
+}
+const E = [[0, 1], [1, 2], [3, 2], [0, 3]];
+const straight = c => E.map(([i, j]) => [1 / 3, 2 / 3].map(f => [c[i][0] + (c[j][0] - c[i][0]) * f, c[i][1] + (c[j][1] - c[i][1]) * f]));
+function curve(P, per = 24) {
+  const p = [[2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]], ...P, [2 * P[3][0] - P[2][0], 2 * P[3][1] - P[2][1]]], out = [];
+  for (let s = 1; s < 4; s++) for (let i = 0; i < per; i++) {
+    const t = i / per, t2 = t * t, t3 = t2 * t, a = p[s - 1], b = p[s], c = p[s + 1], d = p[s + 2];
+    out.push([0, 1].map(k => .5 * (2 * b[k] + (-a[k] + c[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (-a[k] + 3 * b[k] - 3 * c[k] + d[k]) * t3)));
+  }
+  out.push(P[3]); return out;
+}
+function convex(q) { let sg = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = q[(i + 2) % 4];
+  const z = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (!z) return false; if (!sg) sg = Math.sign(z); else if (Math.sign(z) !== sg) return false; } return true; }
+function boxBlur(a, w, h, r) {
+  const o = new Float32Array(a.length), t = new Float32Array(a.length);
+  for (let y = 0; y < h; y++) { let s = 0, n = 0; for (let x = -r; x < w; x++) {
+    if (x + r < w) { s += a[y * w + x + r]; n++; } if (x - r - 1 >= 0) { s -= a[y * w + x - r - 1]; n--; } if (x >= 0) t[y * w + x] = s / n; } }
+  for (let x = 0; x < w; x++) { let s = 0, n = 0; for (let y = -r; y < h; y++) {
+    if (y + r < h) { s += t[(y + r) * w + x]; n++; } if (y - r - 1 >= 0) { s -= t[(y - r - 1) * w + x]; n--; } if (y >= 0) o[y * w + x] = s / n; } }
+  return o;
+}
+function homog(dst, src) {
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = dst[i], [u, v] = src[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
+  for (let c = 0; c < 8; c++) {
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
+  }
+  return b.map((v, i) => v / A[i][i]);
+}
+const apH = (h, p) => { const z = h[6] * p[0] + h[7] * p[1] + 1; return [(h[0] * p[0] + h[1] * p[1] + h[2]) / z, (h[3] * p[0] + h[4] * p[1] + h[5]) / z]; };
+function arcLUT(pts, M = 512) { // reparametriza la curva por longitud de arco
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const L = cum[cum.length - 1] || 1, xs = new Float32Array(M + 1), ys = new Float32Array(M + 1); let j = 0;
+  for (let m = 0; m <= M; m++) { const tg = L * m / M; while (j < pts.length - 2 && cum[j + 1] < tg) j++;
+    const f = cum[j + 1] > cum[j] ? Math.min(1, (tg - cum[j]) / (cum[j + 1] - cum[j])) : 0;
+    xs[m] = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f; ys[m] = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f; }
+  const at = s => { const u = Math.min(M, Math.max(0, s * M)), i = Math.min(M - 1, u | 0), f = u - i; return [xs[i] + (xs[i + 1] - xs[i]) * f, ys[i] + (ys[i + 1] - ys[i]) * f]; };
+  return { L, at };
+}
+// ---------- geometría: de la hoja plana a la foto ----------
+// La hoja se describe con 4 esquinas (c), 2 puntos por borde para editar (e) y, si se detectó sola, el contorno fino (d).
+const edgeLine = (sh, i) => { const [a, b] = E[i]; return sh.d ? [sh.c[a], ...sh.d[i], sh.c[b]] : curve([sh.c[a], sh.e[i][0], sh.e[i][1], sh.c[b]], 64); };
+function sheetMap(sh) {
+  const c = sh.c, dd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const W0 = Math.max(dd(c[0], c[1]), dd(c[3], c[2])), H0 = Math.max(dd(c[0], c[3]), dd(c[1], c[2]));
+  const R = [[0, 0], [W0, 0], [W0, H0], [0, H0]], h = homog(R, c), toR = homog(c, R);
+  const lut = E.map((_, i) => arcLUT(edgeLine(sh, i).map(p => apH(toR, p))));
+  const f = (s, t) => { const T = lut[0].at(s), B = lut[2].at(s), L = lut[3].at(t), Rr = lut[1].at(t);
+    return apH(h, [(1 - t) * T[0] + t * B[0] + (1 - s) * L[0] + s * Rr[0] - s * W0, (1 - t) * T[1] + t * B[1] + (1 - s) * L[1] + s * Rr[1] - t * H0]); };
+  return { W: Math.max(lut[0].L, lut[2].L), H: Math.max(lut[1].L, lut[3].L), f };
+}
+// Tamaño de la página. Si la proporción se parece a la de un folio, se fija en la DIN A (1 : 1,414): la perspectiva la deforma.
+function pageSize(m, sh, long, snap) {
+  let w = m.W, h = m.H; const r = Math.max(w, h) / Math.min(w, h);
+  if (snap && !sh.whole && r > 1.25 && r < 1.6) { const L = Math.max(w, h, Math.min(w, h) * Math.SQRT2); if (h >= w) { h = L; w = L / Math.SQRT2; } else { w = L; h = L / Math.SQRT2; } }
+  const k = Math.min(2.4, long / Math.max(w, h)); return { W: Math.max(8, Math.round(w * k)), H: Math.max(8, Math.round(h * k)), k };
+}
+// Cadena completa en un solo muestreo de la foto (antes eran cuatro seguidos, y cada uno desenfocaba un poco)
+function renderSheet(src, sd, m, size, skew, rot, bend, cubic, fill) {
+  const { W: Wb, H: Hb } = size, a = skew * Math.PI / 180, big = Math.abs(skew) > 3, ca = Math.cos(a), sa = Math.sin(a);
+  const Ws = big ? Math.round(Math.abs(Wb * ca) + Math.abs(Hb * sa)) : Wb, Hs = big ? Math.round(Math.abs(Wb * sa) + Math.abs(Hb * ca)) : Hb;
+  const W = rot & 1 ? Hs : Ws, H = rot & 1 ? Ws : Hs, sw = src.width, sh = src.height;
+  const tol = big ? .001 : .02, st = 8, gw = Math.ceil(W / st) + 2, gh = Math.ceil(H / st) + 2, U = new Float32Array(gw * gh), V = new Float32Array(gw * gh), O = new Uint8Array(gw * gh);
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+    let x = gx * st + .5, y = gy * st + .5; if (bend) y += bend(x / W, y / H) * H;
+    if (rot === 1) [x, y] = [y, Hs - x]; else if (rot === 2) [x, y] = [Ws - x, Hs - y]; else if (rot === 3) [x, y] = [Ws - y, x];
+    const dx = x - Ws / 2, dy = y - Hs / 2, s = (Wb / 2 + ca * dx - sa * dy) / Wb, t = (Hb / 2 + sa * dx + ca * dy) / Hb;
+    const p = m.f(Math.min(1, Math.max(0, s)), Math.min(1, Math.max(0, t))), i = gy * gw + gx;
+    U[i] = p[0] - .5; V[i] = p[1] - .5; O[i] = s < -tol || t < -tol || s > 1 + tol || t > 1 + tol ? 1 : 0;
+  }
+  const out = new ImageData(W, H), o = out.data, fc = fill || [255, 255, 255], wx = new Float32Array(4), wy = new Float32Array(4);
+  const cub = (w, f) => { const f2 = f * f, f3 = f2 * f; w[0] = -.5 * f + f2 - .5 * f3; w[1] = 1 - 2.5 * f2 + 1.5 * f3; w[2] = .5 * f + 2 * f2 - 1.5 * f3; w[3] = -.5 * f2 + .5 * f3; };
+  for (let y = 0; y < H; y++) { const gy = y / st | 0, fy = y / st - gy;
+    for (let x = 0; x < W; x++) { const gx = x / st | 0, fx = x / st - gx, i = gy * gw + gx, p = (y * W + x) * 4; o[p + 3] = 255;
+      if (O[i] || O[i + 1] || O[i + gw]) { o[p] = fc[0]; o[p + 1] = fc[1]; o[p + 2] = fc[2]; continue; }
+      const u = (U[i] * (1 - fx) + U[i + 1] * fx) * (1 - fy) + (U[i + gw] * (1 - fx) + U[i + gw + 1] * fx) * fy, v = (V[i] * (1 - fx) + V[i + 1] * fx) * (1 - fy) + (V[i + gw] * (1 - fx) + V[i + gw + 1] * fx) * fy;
+      const uu = Math.min(sw - 2.001, Math.max(1, u)), vv = Math.min(sh - 2.001, Math.max(1, v)), x0 = uu | 0, y0 = vv | 0, ax = uu - x0, ay = vv - y0;
+      if (cubic && x0 + 2 < sw && y0 + 2 < sh) { cub(wx, ax); cub(wy, ay); let r = 0, g = 0, b = 0;
+        for (let j = 0; j < 4; j++) { const q = ((y0 + j - 1) * sw + x0 - 1) * 4, w = wy[j], a0 = wx[0] * w, a1 = wx[1] * w, a2 = wx[2] * w, a3 = wx[3] * w;
+          r += sd[q] * a0 + sd[q + 4] * a1 + sd[q + 8] * a2 + sd[q + 12] * a3; g += sd[q + 1] * a0 + sd[q + 5] * a1 + sd[q + 9] * a2 + sd[q + 13] * a3; b += sd[q + 2] * a0 + sd[q + 6] * a1 + sd[q + 10] * a2 + sd[q + 14] * a3; }
+        o[p] = r; o[p + 1] = g; o[p + 2] = b; }
+      else { const q = (y0 * sw + x0) * 4, z = q + sw * 4; for (let c = 0; c < 3; c++) o[p + c] = (sd[q + c] * (1 - ax) + sd[q + 4 + c] * ax) * (1 - ay) + (sd[z + c] * (1 - ax) + sd[z + 4 + c] * ax) * ay; }
+    } }
+  const c = mk(W, H); c.getContext('2d').putImageData(out, 0, 0); return c;
+}
+// Página completa: mide inclinación, orientación y ondas en pequeño y después muestrea la foto una sola vez a tamaño final.
+function buildPage(src, sd, sh, opt) {
+  const m = sheetMap(sh), size = pageSize(m, sh, opt.maxOut, opt.snap !== false);
+  const ks = Math.min(1, 2000 / Math.max(m.W, m.H)); let ls = src, ld = sd, lm = m;
+  if (ks < .8) { ls = mk(Math.round(src.width * ks), Math.round(src.height * ks)); const lx = ls.getContext('2d'); lx.imageSmoothingQuality = 'high'; lx.drawImage(src, 0, 0, ls.width, ls.height);
+    ld = lx.getImageData(0, 0, ls.width, ls.height).data; const kx = ls.width / src.width, ky = ls.height / src.height; lm = { ...m, f: (s, t) => { const p = m.f(s, t); return [p[0] * kx, p[1] * ky]; } }; }
+  const lk = 2000 / Math.max(size.W, size.H), lsz = { W: Math.round(size.W * lk), H: Math.round(size.H * lk) };
+  const low = (sk, rt, bend) => renderSheet(ls, ld, lm, lsz, sk, rt, bend, false, fill); let fill = null;
+  let c = low(0, 0, null); fill = paperColor(c);
+  const skew = opt.skew == null ? skewAngle(c, sh.whole ? 45 : 6) : opt.skew; if (skew) c = low(skew, 0, null);
+  let rot = opt.rot, bend = null;
+  if (rot == null) { // primero los renglones en horizontal y rectos; solo entonces se mira si el texto está del derecho
+    rot = orient(c, 'axis'); c = low(skew, rot, null); const b = textBend(c, 14, 1); rot += orient(b ? low(skew, rot, b) : c, 'flip'); }
+  if (opt.lines) { c = low(skew, rot, null); const b1 = textBend(c, 14, 1);
+    if (b1) { bend = b1; const b2 = textBend(low(skew, rot, b1), 22, 1); if (b2) bend = (x, y) => { const d = b2(x, y); return d + b1(x, y + d); }; } }
+  return { canvas: renderSheet(src, sd, m, size, skew, rot, bend, true, fill), skew, rot, scale: size.k };
+}
+function paperColor(c) {
+  const t = mk(64, 64), tx = t.getContext('2d'); tx.drawImage(c, 0, 0, 64, 64); const d = tx.getImageData(0, 0, 64, 64).data, col = [];
+  for (let i = 0; i < 4096; i++) col.push([d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]);
+  col.sort((u, v) => (u[0] + u[1] + u[2]) - (v[0] + v[1] + v[2])); return col[2900];
+}
+// ---------- inclinación: ángulo con el que los renglones quedan más marcados ----------
+function skewAngle(c, lim) {
+  const { ink, w, h } = inkMap(c, 900), xs = [], ys = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - .5; // azar fijo: misma foto, mismo resultado
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (ink[y * w + x] > .3) { xs.push(x - w / 2 + rnd()); ys.push(y - h / 2 + rnd()); }
+  if (xs.length < 500) return 0;
+  const step = Math.max(1, Math.floor(xs.length / 60000)), R = Math.ceil(Math.hypot(w, h) / 2) + 2, bins = new Float32Array(2 * R + 2), bin2 = new Float32Array(2 * R + 2);
+  const score = deg => { const a = deg * Math.PI / 180, sn = Math.sin(a), cs = Math.cos(a); bins.fill(0); bin2.fill(0); // renglones en horizontal o en vertical (foto de lado)
+    for (let i = 0; i < xs.length; i += step) { bins[Math.round(ys[i] * cs - xs[i] * sn) + R]++; bin2[Math.round(xs[i] * cs + ys[i] * sn) + R]++; }
+    let s = 0, s2 = 0; for (let i = 1; i < bins.length; i++) { const d = bins[i] - bins[i - 1], e = bin2[i] - bin2[i - 1]; s += d * d; s2 += e * e; } return Math.max(s, s2); };
+  let best = 0, bs = -1;
+  for (let d = -lim; d <= lim; d += 1) { const v = score(d); if (v > bs) { bs = v; best = d; } }
+  const b0 = best; for (let d = b0 - 1; d <= b0 + 1; d += .1) { const v = score(d); if (v > bs) { bs = v; best = d; } }
+  return Math.abs(best) < .15 ? 0 : Math.round(best * 10) / 10;
+}
+function inkMap(c, maxW) {
+  const k = Math.min(1, maxW / c.width), w = Math.max(2, Math.round(c.width * k)), h = Math.max(2, Math.round(c.height * k));
+  const t = mk(w, h), tx = t.getContext('2d'); tx.drawImage(c, 0, 0, w, h);
+  const d = tx.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) g[i] = d[i * 4] * .299 + d[i * 4 + 1] * .587 + d[i * 4 + 2] * .114;
+  const bgS = bgGray(g, w, h, 16), ink = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) { const v = 1 - g[i] / bgS[i]; ink[i] = v > .22 ? v : 0; }
+  return { ink, w, h, k };
+}
+function orient(c, what) {
+  try {
+    const { ink, w, h } = inkMap(c, 1600), rows = new Float32Array(h), cols = new Float32Array(w);
+    const den = boxBlur(ink.map(v => v ? 1 : 0), w, h, 9); for (let i = 0; i < ink.length; i++) if (den[i] > .62) ink[i] = 0; // fuera cajas y manchas macizas: solo letras
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = ink[y * w + x]; rows[y] += v; cols[x] += v; }
+    const lineness = p => { const b = boxBlur(boxBlur(p, p.length, 1, 6), p.length, 1, 6); let e = 0, m = 0;
+      for (let i = 0; i < p.length; i++) { e += (p[i] - b[i]) ** 2; m += p[i]; } m /= p.length; return m > 0 ? e / p.length / (m * m) : 0; };
+    let rot = 0, prof = rows; if (what === 'axis') return lineness(cols) > lineness(rows) * 1.3 ? 1 : 0;
+    if (what !== 'flip' && lineness(cols) > lineness(rows) * 1.3) { rot = 1; prof = cols; } // al girar 90° a la derecha, la columna x pasa a ser la fila x
+    // en el texto latino hay más trazos por encima del renglón (b, d, l, t, mayúsculas) que por debajo (g, p, q, y)
+    const p = boxBlur(prof, prof.length, 1, 1); const pos = Array.from(p).sort((a, b) => a - b), mx = pos[Math.floor(pos.length * .93)];
+    let up = 0, down = 0, vu = 0, vd = 0, a = -1;
+    for (let y = 0; y <= p.length; y++) {
+      const on = y < p.length && p[y] > mx * .06;
+      if (on && a < 0) a = y;
+      if (!on && a >= 0) { const b = y; if (b - a >= 5 && b - a < p.length * .06) { let m = 0; for (let i = a; i < b; i++) m = Math.max(m, p[i]);
+          let cs = a; while (p[cs] < m * .5) cs++; let ce = b - 1; while (p[ce] < m * .5) ce--;
+          let u = 0, dn = 0; for (let i = a; i < cs; i++) u += p[i]; for (let i = ce + 1; i < b; i++) dn += p[i];
+          up += u; down += dn; if (u > dn * 1.2) vu++; else if (dn > u * 1.2) vd++; } a = -1; }
+    }
+    if (what === 'dbg') return [vu, vd, up, down];
+    if (vd > vu || (vd === vu && down > up)) rot += 2;
+    return rot % 4;
+  } catch (e) { return 0; }
+}
+function bgGray(g, w, h, B) {
+  const bw = Math.ceil(w / B), bh = Math.ceil(h / B), m = new Float32Array(bw * bh);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y / B | 0) * bw + (x / B | 0); if (g[y * w + x] > m[i]) m[i] = g[y * w + x]; }
+  const b = boxBlur(m, bw, bh, 1), out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) { const gy = Math.min(bh - 1, Math.max(0, (y + .5) / B - .5)), y0 = gy | 0, y1 = Math.min(bh - 1, y0 + 1), fy = gy - y0;
+    for (let x = 0; x < w; x++) { const gx = Math.min(bw - 1, Math.max(0, (x + .5) / B - .5)), x0 = gx | 0, x1 = Math.min(bw - 1, x0 + 1), fx = gx - x0;
+      out[y * w + x] = Math.max(20, (b[y0 * bw + x0] * (1 - fx) + b[y0 * bw + x1] * fx) * (1 - fy) + (b[y1 * bw + x0] * (1 - fx) + b[y1 * bw + x1] * fx) * fy); } }
+  return out;
+}
+function match(A, Bp, yc, half, D, h, minE) {
+  const cl = y => y < 0 ? 0 : y >= h ? h - 1 : y; yc = Math.round(yc);
+  let ea = 0; for (let y = yc - half; y < yc + half; y++) ea += A[cl(y)] ** 2;
+  if (ea < minE) return null;
+  const sc = []; let best = -2, bi = 0;
+  for (let d = -D; d <= D; d++) { let s = 0, eb = 0;
+    for (let y = yc - half; y < yc + half; y++) { const b = Bp[cl(y + d)]; s += A[cl(y)] * b; eb += b * b; }
+    const v = eb > 0 ? s / Math.sqrt(ea * eb) : -1; sc.push(v); if (v > best) { best = v; bi = sc.length - 1; } }
+  if (best < .35) return null;
+  let d = bi - D;
+  if (bi > 0 && bi < sc.length - 1) { const a = sc[bi - 1], b = sc[bi], c = sc[bi + 1], den = a - 2 * b + c; if (den < 0) d += .5 * (a - c) / den; }
+  return d;
+}
+function textBend(src, K, sm) {
+  const W = src.width, H = src.height, { ink, w, h, k } = inkMap(src, 1000);
+  const S = 24, sw = w / S, P = [];
+  for (let i = 0; i < S; i++) {
+    const x0 = Math.max(0, Math.round((i - .5) * sw)), x1 = Math.min(w, Math.round((i + 1.5) * sw)), p = new Float32Array(h);
+    for (let y = 0; y < h; y++) { let s = 0; for (let x = x0; x < x1; x++) s += ink[y * w + x]; p[y] = s; }
+    const sm = boxBlur(p, h, 1, 1); let mean = 0; for (let y = 0; y < h; y++) mean += sm[y]; mean /= h;
+    for (let y = 0; y < h; y++) sm[y] -= mean; P.push(sm);
+  }
+  const half = Math.round(h / 12), D = Math.max(3, Math.round(h * .008)), c0 = S >> 1;
+  const minE = P.map(p => { let e = 0; for (let y = 0; y < h; y++) e += p[y] * p[y]; return e / h * 2 * half * .15; });
+  const G = [], valid = [];
+  for (let q = 0; q < K; q++) {
+    const yk = (q + .5) * h / K, row = new Float32Array(S); let ok = 0;
+    for (const dir of [1, -1]) { let y = yk;
+      for (let i = c0; dir > 0 ? i < S - 1 : i > 0; i += dir) { const m = match(P[i], P[i + dir], y, half, D, h, minE[i]);
+        if (m !== null) { y += m; ok++; } row[i + dir] = Math.max(-h * .06, Math.min(h * .06, y - yk)); } }
+    G.push(row); valid.push(ok >= S / 3);
+  }
+  if (!valid.some(v => v)) return null;
+  for (let q = 0; q < K; q++) if (!valid[q]) { let best = -1; for (let r = 0; r < K; r++) if (valid[r] && (best < 0 || Math.abs(r - q) < Math.abs(best - q))) best = r; G[q] = G[best].slice(); }
+  const Gs = G.map((row, q) => row.map((_, i) => { let s = 0, n = 0;
+    for (let dq = -1; dq <= 1; dq++) for (let di = -2; di <= 2; di++) { const r = G[q + dq], v = r && r[i + di]; if (v !== undefined) { s += v; n++; } } return s / n; }));
+  let mx = 0; Gs.forEach(r => r.forEach(v => mx = Math.max(mx, Math.abs(v)))); if (mx < .4) return null;
+  return (x, y) => { const u = Math.min(S - 1, Math.max(0, x * S - .5)), v = Math.min(K - 1, Math.max(0, y * K - .5)), i = Math.min(S - 2, u | 0), q = Math.min(K - 2, v | 0), fx = u - i, fy = v - q;
+    return ((Gs[q][i] * (1 - fx) + Gs[q][i + 1] * fx) * (1 - fy) + (Gs[q + 1][i] * (1 - fx) + Gs[q + 1][i + 1] * fx) * fy) / h; };
+}
+// ---------- luz de la hoja: cómo se vería el papel sin tinta ----------
+// Se parte de las zonas claramente de papel y se avanza mientras la luz cambie poco a poco (sombra). Un salto brusco es tinta impresa
+// (títulos, cabeceras de tabla): ahí el papel se rellena desde alrededor, y por eso los reflejos dentro de una caja oscura ya no salen blancos.
+function paperLight(d, W, H) {
+  const B = Math.max(2, Math.round(Math.max(W, H) / 600)), bw = Math.ceil(W / B), bh = Math.ceil(H / B), nb = bw * bh;
+  const m = [0, 1, 2].map(() => new Float32Array(nb)), Lm = new Float32Array(nb);
+  for (let y = 0; y < H; y++) { const by = (y / B | 0) * bw; for (let x = 0; x < W; x++) { const bi = by + (x / B | 0), p = (y * W + x) * 4, L = d[p] * .299 + d[p + 1] * .587 + d[p + 2] * .114;
+    if (L > Lm[bi]) { Lm[bi] = L; m[0][bi] = d[p]; m[1][bi] = d[p + 1]; m[2][bi] = d[p + 2]; } } }
+  const L = boxBlur(Lm, bw, bh, 1), srt = Float32Array.from(L).sort(), paper = srt[Math.floor(nb * .9)] || 255;
+  const st = new Uint8Array(nb), q = new Int32Array(nb); // st: 1 = papel
+  // barrera: salto brusco de luz en ~3 celdas, o color distinto al del papel
+  const bar = new Uint8Array(nb), soft = new Uint8Array(nb), hi = new Float32Array(nb), tm = new Float32Array(nb), RB = 3;
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let v = 0; for (let z = Math.max(0, x - RB); z <= Math.min(bw - 1, x + RB); z++) v = Math.max(v, Lm[y * bw + z]); tm[y * bw + x] = v; }
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let v = 0; for (let z = Math.max(0, y - RB); z <= Math.min(bh - 1, y + RB); z++) v = Math.max(v, tm[z * bw + x]); hi[y * bw + x] = v; }
+  let c0 = 0, c1 = 0, c2 = 0; for (let i = 0; i < nb; i++) if (Lm[i] > paper * .85) { c0 += m[0][i]; c1 += m[1][i]; c2 += m[2][i]; }
+  for (let i = 0; i < nb; i++) { const a = m[0][i] / c0, b = m[1][i] / c1, c = m[2][i] / c2, tint = Math.max(a, b, c) / Math.max(1e-9, Math.min(a, b, c)), r = hi[i] / Math.max(1, Lm[i]);
+    bar[i] = r > 1.28 || tint > 1.32 || Lm[i] < paper * .16 ? 1 : 0; soft[i] = r > 1.16 ? 1 : 0; }
+  const grow = (seeds) => { let a = 0, b = 0; for (const i of seeds) { st[i] = 1; q[b++] = i; }
+    while (a < b) { const i = q[a++], x = i % bw, l = 0;
+      if (x > 0) b = tryAdd(i - 1, l, b); if (x < bw - 1) b = tryAdd(i + 1, l, b); if (i >= bw) b = tryAdd(i - bw, l, b); if (i + bw < nb) b = tryAdd(i + bw, l, b); } };
+  const tryAdd = (j, l, b) => { if (!st[j] && !bar[j]) { st[j] = 1; q[b++] = j; } return b; };
+  const seeds = []; for (let i = 0; i < nb; i++) if (Lm[i] > paper * .85) seeds.push(i);
+  // una letra blanca dentro de una caja oscura también es clara: solo valen como semilla las manchas grandes
+  const lab = new Uint8Array(nb), okS = []; for (const i of seeds) lab[i] = 1;
+  const flood = (i0, v, test) => { let a = 0, b = 0, edge = 0; q[b++] = i0; lab[i0] = v; while (a < b) { const i = q[a++], x = i % bw; if (x === 0 || x === bw - 1 || i < bw || i + bw >= nb) edge++;
+    for (const j of [x > 0 ? i - 1 : -1, x < bw - 1 ? i + 1 : -1, i - bw, i + bw]) if (j >= 0 && j < nb && lab[j] !== v && test(j)) { lab[j] = v; q[b++] = j; } } return { n: b, edge }; };
+  for (const i of seeds) if (lab[i] === 1) { const f = flood(i, 2, j => lab[j] === 1); if (f.n > nb * .004) for (let r = 0; r < f.n; r++) okS.push(q[r]); }
+  grow((okS.length ? okS : seeds).filter(i => !bar[i]));
+  // sombra de borde duro: zona grande no alcanzada, del mismo tono que el papel y pegada al borde de la hoja (o muy grande)
+  let pr = 0, pg = 0, pb = 0; for (let i = 0; i < nb; i++) if (st[i]) { pr += m[0][i]; pg += m[1][i]; pb += m[2][i]; }
+  lab.fill(0);
+  for (let i0 = 0; i0 < nb; i0++) { if (st[i0] || lab[i0]) continue;
+    const f = flood(i0, 3, j => !st[j] && lab[j] === 0); if (f.n < nb * .015) continue;
+    const cells = Array.from(q.subarray(0, f.n)), v = cells.map(i => Lm[i]).sort((a, b) => a - b), top75 = v[Math.floor(v.length * .75)];
+    let r = 0, g = 0, b = 0; for (const i of cells) if (Lm[i] > top75 * .85) { r += m[0][i]; g += m[1][i]; b += m[2][i]; }
+    const t = [r / pr, g / pg, b / pb], tint = Math.max(...t) / Math.min(...t);
+    if (top75 > paper * .26 && tint < 1.5 && (f.edge > Math.min(bw, bh) * .06 || f.n > nb * .14)) grow(cells.filter(i => Lm[i] > top75 * .85 && !bar[i])); }
+  // penumbra: entre papel iluminado y papel en sombra el salto es de luz, no de tinta; ahí vale la luz medida (borrando los trazos)
+  { const mm = (a, R, f) => { const t = new Float32Array(nb), o = new Float32Array(nb), z0 = f === Math.max ? -1 : 1e9;
+      for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let v = z0; for (let z = Math.max(0, x - R); z <= Math.min(bw - 1, x + R); z++) v = f(v, a[y * bw + z]); t[y * bw + x] = v; }
+      for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let v = z0; for (let z = Math.max(0, y - R); z <= Math.min(bh - 1, y + R); z++) v = f(v, t[z * bw + x]); o[y * bw + x] = v; } return o; };
+    const hiP = mm(Float32Array.from(Lm, (v, i) => st[i] ? v : -1), 6, Math.max), loP = mm(Float32Array.from(Lm, (v, i) => st[i] ? v : 1e9), 6, Math.min), cl = m.map(a => mm(mm(a, 2, Math.max), 2, Math.min)), pen = [];
+    for (let i = 0; i < nb; i++) if (hiP[i] > 0 && loP[i] < 1e8 && hiP[i] > loP[i] * 1.35 && (cl[0][i] + cl[1][i] + cl[2][i]) / 3 > loP[i] * .8) pen.push(i);
+    for (const i of pen) { st[i] = 1; soft[i] = 0; for (let k = 0; k < 3; k++) m[k][i] = cl[k][i]; } }
+  // relleno suave de lo que no es papel (pirámide)
+  const ch = m.map(a => { const w = new Float32Array(nb), v = new Float32Array(nb); for (let i = 0; i < nb; i++) if (st[i] && !soft[i]) { w[i] = 1; v[i] = a[i]; }
+    const lv = [{ v, w, W: bw, H: bh }];
+    while (lv[lv.length - 1].W > 2 || lv[lv.length - 1].H > 2) { const p = lv[lv.length - 1], nw = Math.max(1, Math.ceil(p.W / 2)), nh = Math.max(1, Math.ceil(p.H / 2)), nv = new Float32Array(nw * nh), nn = new Float32Array(nw * nh);
+      for (let y = 0; y < p.H; y++) for (let x = 0; x < p.W; x++) { const j = (y >> 1) * nw + (x >> 1), i = y * p.W + x; nv[j] += p.v[i]; nn[j] += p.w[i]; }
+      for (let j = 0; j < nv.length; j++) if (nn[j] > 1) { nv[j] /= nn[j]; nn[j] = 1; } lv.push({ v: nv, w: nn, W: nw, H: nh }); }
+    const top = lv[lv.length - 1]; for (let j = 0; j < top.v.length; j++) top.v[j] = top.w[j] ? top.v[j] / top.w[j] : 200;
+    for (let l = lv.length - 2; l >= 0; l--) { const p = lv[l], u = lv[l + 1];
+      for (let y = 0; y < p.H; y++) for (let x = 0; x < p.W; x++) { const i = y * p.W + x; if (p.w[i] >= 1) continue;
+        const gx = Math.min(u.W - 1, Math.max(0, (x + .5) / 2 - .5)), gy = Math.min(u.H - 1, Math.max(0, (y + .5) / 2 - .5)), x0 = gx | 0, y0 = gy | 0, x1 = Math.min(u.W - 1, x0 + 1), y1 = Math.min(u.H - 1, y0 + 1), fx = gx - x0, fy = gy - y0;
+        const up = (u.v[y0 * u.W + x0] * (1 - fx) + u.v[y0 * u.W + x1] * fx) * (1 - fy) + (u.v[y1 * u.W + x0] * (1 - fx) + u.v[y1 * u.W + x1] * fx) * fy;
+        p.v[i] = p.v[i] + (1 - p.w[i]) * up; } }
+    return boxBlur(boxBlur(lv[0].v, bw, bh, 1), bw, bh, 1); });
+  return { ch, B, bw, bh };
+}
+function prepData(c, scale) {
+  const W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data, { ch, B, bw, bh } = paperLight(d, W, H);
+  const n = new Uint8ClampedArray(W * H * 3), G = new Float32Array(W * H), hist = new Float32Array(256);
+  for (let y = 0; y < H; y++) {
+    const gy = Math.min(bh - 1, Math.max(0, (y + .5) / B - .5)), y0 = gy | 0, y1 = Math.min(bh - 1, y0 + 1), fy = gy - y0;
+    for (let x = 0; x < W; x++) {
+      const gx = Math.min(bw - 1, Math.max(0, (x + .5) / B - .5)), x0 = gx | 0, x1 = Math.min(bw - 1, x0 + 1), fx = gx - x0, i = y * W + x, a = y0 * bw + x0, b = y0 * bw + x1, e = y1 * bw + x0, f = y1 * bw + x1;
+      for (let k = 0; k < 3; k++) { const mm = ch[k], bg = (mm[a] * (1 - fx) + mm[b] * fx) * (1 - fy) + (mm[e] * (1 - fx) + mm[f] * fx) * fy; n[i * 3 + k] = d[i * 4 + k] * 250 / Math.max(8, bg); }
+      G[i] = n[i * 3] * .299 + n[i * 3 + 1] * .587 + n[i * 3 + 2] * .114; hist[G[i] | 0]++;
+    }
+  }
+  // nitidez a la escala real de la foto: si se amplió 2 veces, el desenfoque mide el doble de píxeles
+  const r = Math.max(1, Math.round((scale || 1) * 1.1)), bl = boxBlur(boxBlur(G, W, H, r), W, H, r), S = r > 1 ? boxBlur(G, W, H, 1) : Float32Array.from(G);
+  for (let i = 0; i < S.length; i++) S[i] += SHARP * (S[i] - bl[i]);
+  // tinta más oscura de cada zona (~45 px): el texto pálido necesita un corte más alto que la negrita
+  const B2 = Math.max(4, Math.round(Math.max(W, H) / 400)), gw = Math.ceil(W / B2), gh = Math.ceil(H / B2); let lo = new Float32Array(gw * gh).fill(255); const up = new Float32Array(gw * gh), av = new Float32Array(gw * gh), ct = new Float32Array(gw * gh);
+  for (let y = 0; y < H; y++) { const by = (y / B2 | 0) * gw; for (let x = 0; x < W; x++) { const j = by + (x / B2 | 0), v = S[y * W + x]; if (v < lo[j]) lo[j] = v; if (v > up[j]) up[j] = v; av[j] += v; ct[j]++; } }
+  for (let j = 0; j < av.length; j++) av[j] /= ct[j] || 1;
+  const ex = new Float32Array(gw * gh), ux = new Float32Array(gw * gh); for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let v = 255, u = 0; for (let q = Math.max(0, y - 2); q <= Math.min(gh - 1, y + 2); q++) for (let z = Math.max(0, x - 2); z <= Math.min(gw - 1, x + 2); z++) { v = Math.min(v, lo[q * gw + z]); u = Math.max(u, up[q * gw + z]); } ex[y * gw + x] = Math.max(0, v); ux[y * gw + x] = Math.min(255, u); }
+  return { W, H, n, G, S, mask: borderMask(G, W, H), scale: scale || 1, B2, gw, gh, lo: boxBlur(ex, gw, gh, 1), up: boxBlur(ux, gw, gh, 1), av: boxBlur(av, gw, gh, 2) };
+}
+const SHARP = 1.5;
+function borderMask(G, W, H) {
+  const m = new Uint8Array(W * H), band = Math.max(6, Math.round(Math.min(W, H) * .04)), q = new Int32Array(W * H); let qs = 0, qe = 0;
+  const inB = (x, y) => x < band || y < band || x >= W - band || y >= H - band;
+  const push = i => { if (!m[i] && G[i] < 205) { m[i] = 1; q[qe++] = i; } };
+  for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); }
+  for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+  while (qs < qe) { const i = q[qs++], x = i % W, y = (i / W) | 0;
+    if (x > 0 && inB(x - 1, y)) push(i - 1); if (x < W - 1 && inB(x + 1, y)) push(i + 1);
+    if (y > 0 && inB(x, y - 1)) push(i - W); if (y < H - 1 && inB(x, y + 1)) push(i + W); }
+  const mg = Math.max(2, Math.round(Math.min(W, H) * .004)); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x < mg || y < mg || x >= W - mg || y >= H - mg) m[y * W + x] = 1; else if (x === mg && y >= mg && y < H - mg) x = W - mg - 1;
+  for (let r = 0; r < 3; r++) { const add = [];
+    for (let j = 0; j < qe; j++) { const i = q[j], x = i % W, y = (i / W) | 0;
+      for (const [nx, ny] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) if (nx >= 0 && ny >= 0 && nx < W && ny < H && !m[ny * W + nx] && inB(nx, ny)) { m[ny * W + nx] = 1; add.push(ny * W + nx); } }
+    for (const i of add) q[qe++] = i; }
+  return m;
+}
+function renderImage(P, mode, a) {
+  const { W, H, n, G, S, mask } = P, img = new ImageData(W, H), o = img.data, N = W * H;
+  if (mode === 'copy') { // blanco y negro: el fondo ya es parejo, así que basta un corte sobre la imagen nítida
+    const { B2, gw, gh, lo, up, av } = P, T = 206 + (a - 55) * .9, tl = new Float32Array(gw * gh);
+    for (let j = 0; j < tl.length; j++) tl[j] = lo[j] > 212 ? T : Math.max(T, Math.min(224 + (a - 55) * .4, lo[j] + .68 * (250 - lo[j])));
+    for (let j = 0; j < tl.length; j++) { const c = up[j] - lo[j], dk = Math.max(0, Math.min(1, (170 - av[j]) / 50)); if (dk && c > 60) tl[j] = tl[j] * (1 - dk) + Math.max(150, lo[j] + .42 * c) * dk; } // letra clara sobre caja oscura
+    for (let i = 0, p = 0; i < N; i++, p += 4) { const T = tl[((i / W | 0) / B2 | 0) * gw + ((i % W) / B2 | 0)], g = S[i], v = mask[i] ? 255 : g <= T - 8 ? 0 : g >= T + 8 ? 255 : (g - T + 8) * 15.9; o[p] = o[p + 1] = o[p + 2] = v; o[p + 3] = 255; }
+    despeckle(o, S, W, H, P.scale, i => tl[((i / W | 0) / B2 | 0) * gw + ((i % W) / B2 | 0)]); return img;
+  }
+  const bp = a * (mode === 'color' ? .55 : .9), wp = 234, pw = mode === 'color' ? 1.35 : 1.5, tone = new Uint8ClampedArray(256);
+  for (let v = 0; v < 256; v++) tone[v] = (Math.max(0, v - bp) / (wp - bp)) ** pw * 255;
+  const cl = v => v < 0 ? 0 : v > 255 ? 255 : v | 0;
+  for (let i = 0, p = 0; i < N; i++, p += 4) {
+    o[p + 3] = 255; if (mask[i]) { o[p] = o[p + 1] = o[p + 2] = 255; continue; }
+    if (mode === 'color') { const s = S[i], g = G[i], sat = 1.35; o[p] = tone[cl(s + (n[i * 3] - g) * sat)]; o[p + 1] = tone[cl(s + (n[i * 3 + 1] - g) * sat)]; o[p + 2] = tone[cl(s + (n[i * 3 + 2] - g) * sat)]; }
+    else o[p] = o[p + 1] = o[p + 2] = tone[cl(S[i])];
+  }
+  return img;
+}
+// Borra el grano del papel sin llevarse puntos ni tildes: una mota se quita si es diminuta, o si es pequeña y además pálida.
+function despeckle(o, S, W, H, scale, T) {
+  const N = W * H, seen = new Uint8Array(N), stack = new Int32Array(N), comp = [], tiny = Math.max(3, Math.round(3 * scale * scale)), small = Math.round(14 * scale * scale), big = Math.round(400 * scale * scale);
+  // un punto pálido pegado a una letra (final de frase, tilde) se queda: hay bastante tinta justo a su izquierda o debajo
+  const near = i => { const x = i % W, y = (i / W) | 0, a = Math.round(11 * scale), b = Math.round(9 * scale); let c = 0;
+    for (let v = Math.max(0, y - b); v <= Math.min(H - 1, y + b); v++) for (let u = Math.max(0, x - a); u <= Math.min(W - 1, x + 3 * scale); u++) if (o[(v * W + u) * 4] < 128) c++; return c; };
+  for (let s0 = 0; s0 < N; s0++) {
+    if (seen[s0] || o[s0 * 4] >= 128) continue;
+    let sp = 0, n = 0, dark = 255; stack[sp++] = s0; seen[s0] = 1; comp.length = 0;
+    while (sp) { const i = stack[--sp], x = i % W; n++; if (S[i] < dark) dark = S[i]; if (n <= small) comp.push(i);
+      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W, x > 0 ? i - W - 1 : -1, x < W - 1 ? i - W + 1 : -1, x > 0 ? i + W - 1 : -1, x < W - 1 ? i + W + 1 : -1])
+        if (j >= 0 && j < N && !seen[j] && o[j * 4] < 128) { seen[j] = 1; stack[sp++] = j; } }
+    if (n > tiny * 1.6 && n <= small && near(s0) > n + 16 * scale * scale) continue;
+    if (n <= tiny || (n <= small && dark > T(s0) - 38) || (n <= big && dark > T(s0) - 26)) for (const i of comp) o[i * 4] = o[i * 4 + 1] = o[i * 4 + 2] = 255;
+  }
+}
+// Fotocopia: imagen de 1 bit comprimida sin pérdida (FlateDecode); texto nítido y PDF ligero
+async function bitsOf(img) {
+  if (typeof CompressionStream === 'undefined') return null;
+  const { width: W, height: H, data: d } = img, rb = (W + 7) >> 3, bits = new Uint8Array(rb * H).fill(255);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4] < 128) bits[y * rb + (x >> 3)] &= ~(128 >> (x & 7));
+  const buf = await new Response(new Blob([bits]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer();
+  return new Uint8Array(buf);
+}
+const toPng = c => c.convertToBlob ? c.convertToBlob({ type: 'image/png' }) : new Promise((r, j) => c.toBlob(b => b ? r(b) : j(new Error('png')), 'image/png'));
+const toJpeg = (c, q) => c.convertToBlob ? c.convertToBlob({ type: 'image/jpeg', quality: q }) : new Promise((r, j) => c.toBlob(b => b ? r(b) : j(new Error('jpeg')), 'image/jpeg', q));
+async function decode(file) {
+  let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { bmp = await createImageBitmap(file); }
+  const k = Math.min(1, MAXSRC / Math.max(bmp.width, bmp.height)), src = mk(Math.round(bmp.width * k), Math.round(bmp.height * k));
+  src.getContext('2d').drawImage(bmp, 0, 0, src.width, src.height); if (bmp.close) bmp.close();
+  return src;
+}
+async function thumbOf(c) { const k = Math.min(1, 360 / Math.max(c.width, c.height)), t = mk(Math.round(c.width * k), Math.round(c.height * k));
+  t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return toJpeg(t, .8); }
+// mi detector + la pista de la IA: si coinciden, se queda el mío (sigue la curva de los bordes); si no, mandan las esquinas de la IA
+function pickShape(src, hint) {
+  const det = detect(src); if (!hint) return det;
+  const hc = hint.map(q => [q[0] * src.width, q[1] * src.height]), dg = Math.hypot(src.width, src.height);
+  const off = det ? Math.max(...det.c.map((q, i) => Math.hypot(q[0] - hc[i][0], q[1] - hc[i][1]))) : Infinity;
+  return off > dg * .03 ? { ...(refineEdges(src, hc, chord(hc), .02) || { c: hc }), ml: true } : det;
+}
+// una página completa sin intervención: bordes, perspectiva, orientación, renglones, sombras y filtro
+async function processJob(job) {
+  try {
+    const src = await decode(job.file), sd = src.getContext('2d').getImageData(0, 0, src.width, src.height).data;
+    const det = job.shape ? null : pickShape(src, job.hint);
+    const shape = job.shape || det || { c: inset(src), whole: true };
+    if (!shape.e) shape.e = straight(shape.c);
+    const pg = buildPage(src, sd, shape, job), c = pg.canvas, { skew, rot } = pg;
+    let out = c, bits = null;
+    if (job.mode !== 'orig') { const P = prepData(c, pg.scale), img = renderImage(P, job.mode, job.amt); out = mk(P.W, P.H); out.getContext('2d').putImageData(img, 0, 0);
+      if (job.mode === 'copy') bits = await bitsOf(img); }
+    return { ok: true, blob: bits ? await toPng(out) : await toJpeg(out, .93), bits, thumb: await thumbOf(out), w: out.width, h: out.height, shape, rot, skew, warn: !job.shape && !det && !job.hint };
+  } catch (err) { return { ok: false, err: String(err && err.message || err) }; }
+}
+</script>
+<script id="wk" type="text/plain">
+self.onmessage = async e => { const { id, ...job } = e.data; const r = await processJob(job); self.postMessage({ id, ...r }); };
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const st = { src: null, sd: null, c: null, e: null, base: null, warped: null, P: null, rot: 0, lines: true, mode: 'copy', amt: 55, drag: -1, file: null, editId: null };
+let pages = [], pid = 0;
+const cfg = { mode: 'copy', q: 'max', review: false, a4: true };
+try { Object.assign(cfg, JSON.parse(localStorage.getItem('fotocopia-cfg') || '{}')); } catch (e) {}
+const saveCfg = () => { try { localStorage.setItem('fotocopia-cfg', JSON.stringify(cfg)); } catch (e) {} };
+const maxOut = () => cfg.q === 'max' ? 3508 : 2339; // A4 a 300 o 200 ppp
+const setShape = r => { st.c = r.c; st.e = r.e || straight(r.c); st.d = r.d || null; st.whole = !!r.whole; };
+const shapeNow = () => ({ c: st.c, e: st.e, d: st.d, whole: st.whole });
+
+// ---------- utilidades ----------
+let tT;
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 2800); };
+const show = id => { document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id)); if (id === 'v-crop') sizeCv(); if (id === 'v-doc') renderDoc(); };
+const busy = (id, on) => $(id).classList.toggle('on', on);
+const tick = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+
+// ---------- descargas ----------
+const dlP = (async () => {
+  for (let i = 0; i < 40 && !window.claude; i++) await new Promise(r => setTimeout(r, 100));
+  try { return window.claude ? await window.claude.use('downloads') : null; } catch (e) { return null; }
+})();
+async function saveFile(name, blob) {
+  const dl = await dlP;
+  if (dl) {
+    try { await dl.save({ filename: name, data: blob }); toast('Guardado: ' + name); }
+    catch (e) { toast(e && e.code === 'declined' ? 'Descarga cancelada' : 'No se pudo guardar (' + (e && e.code || 'error') + ')'); }
+    return;
+  }
+  if (window.self !== window.top) { toast('Aquí no se permite descargar. Abre la app directamente en su propia pestaña'); return; }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  catch (e) { toast('La descarga no está disponible en esta vista'); }
+}
+
+
+// ---------- proceso en segundo plano ----------
+let worker = null, wid = 0; const waiting = new Map();
+try {
+  if (typeof OffscreenCanvas !== 'undefined' && window.Worker) {
+    worker = new Worker(URL.createObjectURL(new Blob([$('#core').textContent, '\n', $('#wk').textContent], { type: 'text/javascript' })));
+    worker.onmessage = e => { const r = waiting.get(e.data.id); if (r) { waiting.delete(e.data.id); r(e.data); } };
+    worker.onerror = () => { worker = null; waiting.forEach(r => r({ ok: false, err: 'worker' })); waiting.clear(); };
+  }
+} catch (e) { worker = null; }
+async function runJob(job) {
+  if (worker) {
+    const r = await new Promise(res => { const id = ++wid; waiting.set(id, res); try { worker.postMessage({ id, ...job }); } catch (e) { waiting.delete(id); res({ ok: false }); } });
+    if (r.ok) return r;
+  }
+  await tick(); return processJob(job); // sin Worker: en la propia página
+}
+
+// ---------- detector de bordes por IA (Scanic, modelo DocCornerNet) ----------
+let mlState = 'off', mlScan = null, mlP = null;
+function mlInit() {
+  if (mlP) return mlP; mlState = 'loading'; syncSet();
+  mlP = (async () => {
+    try {
+      const m = await import('https://cdn.jsdelivr.net/npm/scanic@1.7.1/dist/scanic.js'); mlScan = m.scanDocument;
+      const t = mk(96, 96); await Promise.race([mlScan(t, { detector: 'ml' }), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 25000))]);
+      mlState = 'ready';
+    } catch (e) { mlState = 'fail'; mlScan = null; }
+    syncSet();
+  })();
+  return mlP;
+}
+async function mlHint(file) {
+  try {
+    await mlInit(); if (mlState !== 'ready') return null;
+    let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { bmp = await createImageBitmap(file); }
+    const k = Math.min(1, 1024 / Math.max(bmp.width, bmp.height)), c = mk(Math.round(bmp.width * k), Math.round(bmp.height * k));
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); if (bmp.close) bmp.close();
+    const r = await mlScan(c, { detector: 'ml' }); if (!r || !r.success || !r.corners) return null;
+    const q = r.corners; return [q.topLeft, q.topRight, q.bottomRight, q.bottomLeft].map(v => [v.x / c.width, v.y / c.height]);
+  } catch (e) { return null; }
+}
+setTimeout(mlInit, 1200);
+
+// ---------- cola de páginas ----------
+const queue = []; let pumping = false;
+function addFiles(files) {
+  for (const f of files) { const p = { id: ++pid, file: f, status: 'queued', mode: cfg.mode, amt: 55, lines: true, shape: null, rot: null, skew: null }; pages.push(p); queue.push(p); }
+  updCount(); show('v-doc'); pump();
+}
+function requeue(p) { if (p.status === 'working' || queue.includes(p)) return; p.status = 'queued'; queue.push(p); pump(); }
+async function pump() {
+  if (pumping) return; pumping = true;
+  while (queue.length) {
+    const p = queue.shift(); if (!pages.includes(p)) continue;
+    p.status = 'working'; updCount(); renderDoc();
+    const hint = p.shape ? null : await mlHint(p.file);
+    const r = await runJob({ file: p.file, hint, shape: p.shape, rot: p.rot, skew: p.skew, lines: p.lines, mode: p.mode, amt: p.amt, maxOut: maxOut(), snap: cfg.a4 });
+    if (!pages.includes(p)) continue;
+    if (r.ok) { setResult(p, r.blob, r.thumb, r.w, r.h); p.bits = r.bits || null; p.shape = r.shape; p.rot = r.rot; p.skew = r.skew; p.warn = r.warn; p.status = 'done'; }
+    else { p.status = 'error'; }
+    updCount(); renderDoc();
+  }
+  pumping = false; updCount();
+}
+function setResult(p, blob, thumb, w, h) {
+  if (p.url) URL.revokeObjectURL(p.url); if (p.turl) URL.revokeObjectURL(p.turl);
+  p.blob = blob; p.w = w; p.h = h; p.url = URL.createObjectURL(blob); p.turl = thumb ? URL.createObjectURL(thumb) : p.url;
+}
+const pending = () => pages.filter(p => p.status === 'queued' || p.status === 'working').length;
+
+// ---------- entrada de fotos ----------
+document.querySelectorAll('[data-pick]').forEach(inp => inp.addEventListener('change', async e => {
+  const files = Array.from(e.target.files || []).filter(f => /^image\//.test(f.type) || !f.type); e.target.value = '';
+  if (!files.length) return;
+  if (files.length > 1) toast(files.length + ' fotos en cola: se procesan solas');
+  if (cfg.review && files.length === 1) { try { await openEditor(files[0], null); } catch (err) { toast('No se pudo abrir la imagen'); } }
+  else addFiles(files);
+}));
+function loadSrc(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, MAXSRC / Math.max(im.naturalWidth, im.naturalHeight)), c = mk(Math.round(im.naturalWidth * k), Math.round(im.naturalHeight * k));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c); };
+    im.onerror = rej; im.src = url;
+  });
+}
+// editor manual: para revisar una foto nueva o corregir una página ya hecha
+async function openEditor(file, p) {
+  const c = await loadSrc(file);
+  st.src = c; st.sd = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; st.file = file; st.editId = p ? p.id : null;
+  st.rot = p && p.rot != null ? p.rot : null; st.skew = p && p.skew != null ? p.skew : null; st.mode = p ? p.mode : cfg.mode; st.amt = p ? p.amt : 55; st.lines = p ? p.lines : true;
+  const det = p && p.shape ? null : pickShape(c, await mlHint(file));
+  setShape(p && p.shape ? JSON.parse(JSON.stringify(p.shape)) : det || { c: inset(c), whole: true });
+  $('#bAdd').textContent = p ? 'Guardar cambios' : 'Añadir al documento'; st.shapeChanged = false;
+  const o = $('#out'); o.width = 0; o.style.width = o.style.height = '0';
+  if (!p && !det) { show('v-crop'); toast('No encontré bien el papel: ajusta las esquinas'); }
+  else applyCrop();
+}
+
+// ---------- editor de esquinas ----------
+const cv = $('#cv'), cx = cv.getContext('2d');
+let fit = { s: 1, ox: 0, oy: 0 }, dpr = 1;
+function sizeCv() { dpr = window.devicePixelRatio || 1; cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); drawCrop(); }
+const roC = new ResizeObserver(() => { if ($('#v-crop').classList.contains('on')) sizeCv(); }); roC.observe($('#stCrop'));
+const toScr = p => [p[0] * fit.s + fit.ox, p[1] * fit.s + fit.oy];
+function drawCrop(lp) {
+  if (!st.src) return;
+  const W = cv.width, H = cv.height, pad = 26 * dpr, S = st.src;
+  fit.s = Math.min((W - pad * 2) / S.width, (H - pad * 2) / S.height);
+  fit.ox = (W - S.width * fit.s) / 2; fit.oy = (H - S.height * fit.s) / 2;
+  cx.clearRect(0, 0, W, H);
+  cx.drawImage(S, fit.ox, fit.oy, S.width * fit.s, S.height * fit.s);
+  const ln = i => edgeLine(shapeNow(), i), outline = [...ln(0), ...ln(1), ...ln(2).reverse(), ...ln(3).reverse()].map(toScr);
+  const path = () => { cx.beginPath(); outline.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.closePath(); };
+  cx.save(); path(); cx.rect(W, 0, -W, H); cx.fillStyle = 'rgba(10,11,13,.55)'; cx.fill('evenodd'); cx.restore();
+  path(); cx.lineWidth = 2.5 * dpr; cx.strokeStyle = '#e8431c'; cx.stroke();
+  handles().forEach((h, i) => { const p = toScr(h); cx.beginPath(); cx.arc(p[0], p[1], (i < 4 ? 13 : 8) * dpr * (i === st.drag ? 1.3 : 1), 0, 7);
+    cx.fillStyle = i < 4 ? 'rgba(232,67,28,.28)' : '#fff'; cx.fill(); cx.lineWidth = (i < 4 ? 3 : 2.5) * dpr; cx.strokeStyle = i < 4 ? '#fff' : '#e8431c'; cx.stroke(); });
+  if (st.drag >= 0) { const h = handles()[st.drag]; loupe(h, toScr(h)); }
+}
+const handles = () => [...st.c, ...st.e.flat()];
+function setHandle(i, p) { // al mover un punto, el contorno fino detectado lo acompaña
+  st.whole = false;
+  if (i >= 4) { const ei = (i - 4) >> 1, j = (i - 4) & 1, o = st.e[ei][j], dx = p[0] - o[0], dy = p[1] - o[1], f0 = (j + 1) / 3;
+    if (st.d) st.d[ei] = st.d[ei].map((q, n) => { const w = Math.max(0, 1 - Math.abs(FS[n] - f0) * 3); return [q[0] + dx * w, q[1] + dy * w]; });
+    st.e[ei][j] = p; return; }
+  const o = st.c[i], dx = p[0] - o[0], dy = p[1] - o[1];
+  E.forEach(([a, b], ei) => { if (a !== i && b !== i) return; const mv = (q, f) => { const wt = a === i ? 1 - f : f; return [q[0] + dx * wt, q[1] + dy * wt]; };
+    st.e[ei] = st.e[ei].map((q, j) => mv(q, (j + 1) / 3)); if (st.d) st.d[ei] = st.d[ei].map((q, n) => mv(q, FS[n])); });
+  st.c[i] = p;
+}
+function loupe(sp, scr) {
+  const R = 58 * dpr, z = 2.2, W = cv.width;
+  const lx = scr[0] < W / 2 ? W - R - 14 * dpr : R + 14 * dpr, ly = R + 14 * dpr;
+  cx.save(); cx.beginPath(); cx.arc(lx, ly, R, 0, 7); cx.clip();
+  cx.fillStyle = '#000'; cx.fillRect(lx - R, ly - R, R * 2, R * 2);
+  const sr = R / (fit.s * z);
+  cx.drawImage(st.src, sp[0] - sr, sp[1] - sr, sr * 2, sr * 2, lx - R, ly - R, R * 2, R * 2);
+  cx.strokeStyle = '#e8431c'; cx.lineWidth = 2 * dpr;
+  cx.beginPath(); cx.moveTo(lx - 12 * dpr, ly); cx.lineTo(lx + 12 * dpr, ly); cx.moveTo(lx, ly - 12 * dpr); cx.lineTo(lx, ly + 12 * dpr); cx.stroke();
+  cx.restore(); cx.beginPath(); cx.arc(lx, ly, R, 0, 7); cx.lineWidth = 3 * dpr; cx.strokeStyle = '#fff'; cx.stroke();
+}
+const evPt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; };
+cv.addEventListener('pointerdown', e => {
+  if (!st.c) return; const p = evPt(e); let bi = -1, bd = 1e9;
+  handles().map(toScr).forEach((q, i) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) - (i < 4 ? 8 * dpr : 0); if (d < bd && d < 40 * dpr) { bd = d; bi = i; } });
+  if (bi < 0) return; st.drag = bi; st.shapeChanged = true; cv.setPointerCapture(e.pointerId); drawCrop(); e.preventDefault();
+});
+cv.addEventListener('pointermove', e => {
+  if (st.drag < 0) return; const p = evPt(e), S = st.src;
+  setHandle(st.drag, [Math.min(S.width, Math.max(0, (p[0] - fit.ox) / fit.s)), Math.min(S.height, Math.max(0, (p[1] - fit.oy) / fit.s))]);
+  drawCrop();
+});
+const endDrag = () => { if (st.drag >= 0) { st.drag = -1; drawCrop(); } };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+$('#bAuto').onclick = async () => { st.shapeChanged = true; const hint = await mlHint(st.file); const r = pickShape(st.src, hint); if (r) { setShape(r); drawCrop(); toast('Bordes detectados'); } else toast('No encontré el papel: ajusta a mano'); };
+$('#bFull').onclick = () => { st.shapeChanged = true; const S = st.src; setShape({ c: [[0, 0], [S.width, 0], [S.width, S.height], [0, S.height]], whole: true }); drawCrop(); };
+$('#bStraight').onclick = () => { st.shapeChanged = true; st.e = straight(st.c); st.d = null; drawCrop(); };
+$('#bCancel').onclick = () => { st.editId = null; show(pages.length ? 'v-doc' : 'v-home'); };
+
+
+// ---------- filtro (editor manual) ----------
+async function rebuild() {
+  busy('#busy2', true); await tick();
+  try { const pg = buildPage(st.src, st.sd, shapeNow(), { maxOut: maxOut(), snap: cfg.a4, skew: st.skew, rot: st.rot, lines: st.lines });
+    st.skew = pg.skew; st.rot = pg.rot; st.warped = pg.canvas; st.P = prepData(pg.canvas, pg.scale); render(); }
+  catch (e) { toast('Error al procesar la imagen'); }
+  busy('#busy2', false);
+}
+// recorte automático: se aplica solo y se muestra el resultado; las esquinas quedan como ajuste opcional
+async function applyCrop() {
+  if (st.shapeChanged) { st.skew = null; st.rot = null; st.shapeChanged = false; }
+  syncFilt(); show('v-filt'); await rebuild();
+}
+$('#bWarp').onclick = applyCrop;
+function fitOut() {
+  const c = $('#out'), s = $('#stF'), aw = s.clientWidth - 24, ah = s.clientHeight - 24;
+  if (!c.width || aw <= 0 || ah <= 0) return; const k = Math.min(aw / c.width, ah / c.height);
+  c.style.width = Math.floor(c.width * k) + 'px'; c.style.height = Math.floor(c.height * k) + 'px';
+}
+const roF = new ResizeObserver(fitOut); roF.observe($('#stF'));
+function render() {
+  if (!st.P) return;
+  const c = $('#out'); if (c.width !== st.P.W || c.height !== st.P.H) { c.width = st.P.W; c.height = st.P.H; }
+  const ctx = c.getContext('2d');
+  if (st.mode === 'orig') ctx.drawImage(st.warped, 0, 0); else ctx.putImageData(renderImage(st.P, st.mode, st.amt), 0, 0);
+  fitOut();
+}
+let rq = 0;
+const reRender = () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(render); };
+function syncFilt() {
+  document.querySelectorAll('#v-filt .seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === st.mode));
+  $('#slName').textContent = st.mode === 'copy' ? 'Intensidad' : 'Contraste'; $('#amt').disabled = st.mode === 'orig';
+  $('#amt').value = st.amt; $('#amtV').textContent = st.amt; $('#bLines').setAttribute('aria-pressed', st.lines);
+}
+document.querySelectorAll('#v-filt .seg button').forEach(b => b.onclick = () => { st.mode = b.dataset.m; syncFilt(); reRender(); });
+$('#amt').oninput = e => { st.amt = +e.target.value; $('#amtV').textContent = st.amt; reRender(); };
+$('#bBack').onclick = () => show('v-crop');
+$('#bRot').onclick = () => { if (st.rot == null) return; st.rot = (st.rot + 1) % 4; rebuild(); };
+$('#bLines').onclick = () => { st.lines = !st.lines; syncFilt(); rebuild(); };
+$('#bAdd').onclick = () => {
+  const c = $('#out');
+  const copy = st.mode === 'copy';
+  c.toBlob(async b => {
+    if (!b) return toast('No se pudo crear la página');
+    const thumb = await thumbOf(c), bits = copy ? await bitsOf(c.getContext('2d').getImageData(0, 0, c.width, c.height)) : null;
+    let p = pages.find(x => x.id === st.editId);
+    if (!p) { p = { id: ++pid, file: st.file }; pages.push(p); }
+    Object.assign(p, { shape: JSON.parse(JSON.stringify(shapeNow())), rot: st.rot, skew: st.skew, mode: st.mode, amt: st.amt, lines: st.lines, status: 'done', warn: false });
+    setResult(p, b, thumb, c.width, c.height); p.bits = bits;
+    const isEdit = st.editId != null; st.editId = null; updCount(); show('v-doc');
+    toast(isEdit ? 'Página actualizada' : 'Página ' + pages.length + ' añadida');
+  }, copy ? 'image/png' : 'image/jpeg', .93);
+};
+
+// ---------- documento ----------
+function updCount() {
+  const n = pages.length, k = pending();
+  $('#count').textContent = n + (k ? ' · procesando ' + k : ''); $('#bDoc').disabled = !n;
+  $('#bPdf').disabled = !n || !!k; $('#bPdf').textContent = k ? 'Procesando ' + k + '…' : 'Guardar PDF';
+}
+$('#bDoc').onclick = () => show('v-doc');
+function renderDoc() {
+  const n = pages.length, k = pending();
+  $('#docInfo').textContent = n ? n + (n === 1 ? ' página' : ' páginas') + (k ? ', ' + k + ' en proceso' : '') + '. Se conservan mientras esta pestaña siga abierta.' : 'Haz fotos o elige varias de la galería: se procesan solas, una tras otra.';
+  $('#grid').innerHTML = pages.map((p, i) => {
+    const st2 = p.status === 'queued' ? '<span class="stt">En cola</span>' : p.status === 'working' ? '<span class="stt">Procesando…</span>' : p.status === 'error' ? '<span class="stt err">Error</span>' : '';
+    const img = p.turl ? `<img src="${p.turl}" alt="Página ${i + 1}">` : '';
+    return `<div class="pg${p.status === 'working' ? ' wk' : ''}"><button class="im" data-a="edit" data-i="${i}" aria-label="Editar página ${i + 1}">${img}${st2}<span class="n">${i + 1}</span>${p.warn && p.status === 'done' ? '<span class="wr">Revisa bordes</span>' : ''}</button>
+      <div class="row r2"><button data-a="edit" data-i="${i}" ${p.status === 'done' || p.status === 'error' ? '' : 'disabled'}>Editar</button><button data-a="${p.status === 'error' ? 'retry' : 'jpg'}" data-i="${i}" ${p.status === 'done' || p.status === 'error' ? '' : 'disabled'}>${p.status === 'error' ? 'Reintentar' : p.blob && p.blob.type === 'image/png' ? 'PNG' : 'JPG'}</button></div>
+      <div class="row"><button data-a="up" data-i="${i}" aria-label="Mover antes" ${i ? '' : 'disabled'}>←</button><button data-a="dn" data-i="${i}" aria-label="Mover después" ${i < n - 1 ? '' : 'disabled'}>→</button><button data-a="del" data-i="${i}" aria-label="Borrar página">×</button></div></div>`;
+  }).join('');
+}
+$('#grid').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const i = +b.dataset.i, P = pages, p = P[i]; if (!p) return;
+  const a = b.dataset.a;
+  if (a === 'up') [P[i - 1], P[i]] = [P[i], P[i - 1]];
+  if (a === 'dn') [P[i + 1], P[i]] = [P[i], P[i + 1]];
+  if (a === 'del') { if (p.url) URL.revokeObjectURL(p.url); if (p.turl && p.turl !== p.url) URL.revokeObjectURL(p.turl); P.splice(i, 1); }
+  if (a === 'retry') { p.shape = null; p.rot = null; p.skew = null; requeue(p); }
+  if (a === 'jpg') return saveFile('pagina-' + (i + 1) + (p.blob.type === 'image/png' ? '.png' : '.jpg'), p.blob);
+  if (a === 'edit') { if (p.status === 'queued' || p.status === 'working') return toast('Espera a que termine de procesarse'); try { await openEditor(p.file, p.status === 'done' ? p : null); if (p.status !== 'done') st.editId = p.id; } catch (err) { toast('No se pudo abrir la imagen'); } return; }
+  updCount(); renderDoc();
+});
+// ajustes para las páginas nuevas
+function syncSet() {
+  document.querySelectorAll('#segNew button').forEach(x => x.setAttribute('aria-pressed', x.dataset.m === cfg.mode));
+  document.querySelectorAll('#segQ button').forEach(x => x.setAttribute('aria-pressed', x.dataset.q === cfg.q));
+  document.querySelectorAll('.rev').forEach(x => x.checked = cfg.review);
+  $('#chkA4').checked = cfg.a4;
+  $('#mlInfo').textContent = { off: '', loading: 'Detector de bordes por IA: cargando…', ready: 'Detector de bordes por IA: activo', fail: 'Detector de bordes por IA: no disponible ahora. Se usa el detector normal.' }[mlState];
+  $('#setSum').textContent = 'Ajustes: ' + { copy: 'Fotocopia', gray: 'Grises', color: 'Color' }[cfg.mode] + ' · ' + (cfg.q === 'max' ? '300 ppp' : '200 ppp') + (cfg.review ? ' · revisar' : '');
+}
+document.querySelectorAll('#segNew button').forEach(b => b.onclick = () => { cfg.mode = b.dataset.m; saveCfg(); syncSet(); });
+document.querySelectorAll('#segQ button').forEach(b => b.onclick = () => { cfg.q = b.dataset.q; saveCfg(); syncSet(); });
+$('#chkA4').onchange = e => { cfg.a4 = e.target.checked; saveCfg(); };
+document.querySelectorAll('.rev').forEach(x => x.onchange = () => { cfg.review = x.checked; saveCfg(); syncSet(); });
+$('#bAll').onclick = () => { const todo = pages.filter(p => p.mode !== cfg.mode || p.status === 'error'); if (!todo.length) return toast('Todas las páginas ya usan ese filtro');
+  todo.forEach(p => { p.mode = cfg.mode; requeue(p); }); updCount(); renderDoc(); toast('Aplicando el filtro a ' + todo.length + (todo.length === 1 ? ' página' : ' páginas')); };
+let clearArm = 0;
+$('#bNew').onclick = () => {
+  if (!pages.length) return;
+  if (Date.now() - clearArm > 3000) { clearArm = Date.now(); $('#bNew').textContent = '¿Seguro? Pulsa otra vez'; setTimeout(() => $('#bNew').textContent = 'Nuevo documento', 3000); return; }
+  pages.forEach(p => { if (p.url) URL.revokeObjectURL(p.url); if (p.turl && p.turl !== p.url) URL.revokeObjectURL(p.turl); });
+  pages = []; queue.length = 0; clearArm = 0; $('#bNew').textContent = 'Nuevo documento'; updCount(); renderDoc(); toast('Documento vacío');
+};
+async function makePdf(pages) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const N = 3 + pages.length * 3;
+  push('%PDF-1.4\n'); push(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  offs[1] = len; push('1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n');
+  offs[2] = len; push('2 0 obj\n<</Type/Pages/Kids[' + pages.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + ']/Count ' + pages.length + '>>\nendobj\n');
+  for (let i = 0; i < pages.length; i++) {
+    const p = pages[i], id = 3 + i * 3, bytes = p.bits || new Uint8Array(await p.blob.arrayBuffer());
+    const [pw, ph] = p.w > p.h ? [842, 595] : [595, 842], s = Math.min(pw / p.w, ph / p.h), iw = p.w * s, ih = p.h * s;
+    const cs = `q ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${((pw - iw) / 2).toFixed(2)} ${((ph - ih) / 2).toFixed(2)} cm /Im0 Do Q`;
+    offs[id] = len; push(`${id} 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</Im0 ${id + 2} 0 R>>>>/Contents ${id + 1} 0 R>>\nendobj\n`);
+    offs[id + 1] = len; push(`${id + 1} 0 obj\n<</Length ${cs.length}>>\nstream\n${cs}\nendstream\nendobj\n`);
+    offs[id + 2] = len; push(`${id + 2} 0 obj\n<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}${p.bits ? '/ColorSpace/DeviceGray/BitsPerComponent 1/Filter/FlateDecode' : '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode'}/Length ${bytes.length}>>\nstream\n`);
+    push(bytes); push('\nendstream\nendobj\n');
+  }
+  const xref = len;
+  let x = 'xref\n0 ' + N + '\n0000000000 65535 f \n';
+  for (let i = 1; i < N; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+  push(x + 'trailer\n<</Size ' + N + '/Root 1 0 R>>\nstartxref\n' + xref + '\n%%EOF\n');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+$('#bPdf').onclick = async () => {
+  if (!pages.length) return; if (pending()) return toast('Espera a que terminen de procesarse');
+  const ok = pages.filter(p => p.status === 'done'); if (!ok.length) return toast('No hay páginas listas');
+  const d = new Date(), stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '_' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
+  saveFile('escaneo-' + stamp + '.pdf', await makePdf(ok));
+};
+syncSet(); updCount();
+}
+
+</script>
+</body>
+</html>
