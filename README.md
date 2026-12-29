@@ -19,6 +19,7 @@ Toda la app está en [`index.html`](index.html). Se usa desde el navegador y tam
 - **Avisa de las fotos borrosas o lejanas** y permite repetirlas sin que la página pierda su sitio.
 - **Guarda** todas las páginas en un PDF, o cada una como imagen, y las **comparte** con otras aplicaciones.
 - **Conserva el documento** en el dispositivo aunque se cierre la app.
+- **Google Drive:** guarda y recupera documentos completos, con las fotos originales, las páginas retocadas, el PDF y los ajustes. Se elige la cuenta y la carpeta.
 
 ## Cómo se usa
 
@@ -28,6 +29,35 @@ Toda la app está en [`index.html`](index.html). Se usa desde el navegador y tam
 4. Ponle un nombre y pulsa **PDF** para guardarlo o **Compartir** para enviarlo por WhatsApp, Gmail u otra aplicación.
 
 El documento se guarda en el dispositivo hasta que se pulsa **Nuevo**. El navegador puede borrarlo si se limpian sus datos, así que conviene guardar el PDF de lo importante.
+
+## Google Drive
+
+Cada documento es una carpeta:
+
+```
+Escáner/
+  Nombre del documento/
+    Originales/      las fotos tal como se hicieron
+    Retocadas/       las páginas ya limpias
+    Nombre del documento.pdf
+    documento.json   orden de las páginas y ajustes: no lo borres, hace falta para volver a abrirlo
+```
+
+Al volver a guardar solo se suben las páginas que han cambiado. Las versiones sustituidas van a la papelera de Drive. La carpeta se puede mover dentro de Drive sin que la app la pierda.
+
+### Conectarlo por primera vez
+
+La app necesita un identificador de Google. Es gratis y se crea una sola vez, mejor desde un ordenador:
+
+1. Entra en [console.cloud.google.com](https://console.cloud.google.com/) y crea un proyecto, por ejemplo «Escáner».
+2. En **APIs y servicios > Biblioteca**, busca **Google Drive API** y pulsa **Habilitar**.
+3. En **Google Auth Platform**, rellena los datos de la app. En **Público** elige **Externo** y después pulsa **Publicar aplicación**.
+4. En **Clientes**, pulsa **Crear cliente** y elige **Aplicación web**. En **Orígenes autorizados de JavaScript** escribe `https://sgalsant.github.io`, sin barra final ni nada detrás.
+5. Copia el **ID de cliente**, que acaba en `.apps.googleusercontent.com`, y pégalo en la app: **Ajustes > Cuenta y carpeta de Google Drive**.
+
+Los nombres de los menús pueden variar un poco. El ID de cliente no es una contraseña. El *secreto* de cliente no se usa: no lo pegues en ningún sitio.
+
+La app pide el permiso `drive.file`: solo ve los archivos que ha creado ella, no el resto del Drive. El acceso dura una hora y no se guarda en el dispositivo. Las cuentas de un centro o una empresa pueden tener bloqueadas las aplicaciones externas.
 
 | Filtro | Para qué sirve |
 |---|---|
