@@ -2,6 +2,8 @@
 
 App web para convertir fotos de documentos en páginas limpias, como una fotocopia, y guardarlas en un PDF. Está pensada para usarla desde el móvil.
 
+**Abrir la app: [sgalsant.github.io/Escaner](https://sgalsant.github.io/Escaner/)**
+
 Toda la app está en [`index.html`](index.html). Se usa desde el navegador y también se puede instalar.
 
 ## Qué hace
@@ -54,7 +56,7 @@ Las fotos se procesan en el propio dispositivo y no se envían a ningún sitio. 
 
 ## Publicarla con GitHub Pages
 
-En **Settings → Pages**, elige **Deploy from a branch**, la rama `main` y la carpeta `/ (root)`. Al cabo de unos minutos estará en `https://sgalsant.github.io/escaner/`.
+En **Settings → Pages**, elige **Deploy from a branch**, la rama `main` y la carpeta `/ (root)`. Al cabo de unos minutos estará en [sgalsant.github.io/Escaner](https://sgalsant.github.io/Escaner/) (con E mayúscula).
 
 ## Archivos
 
