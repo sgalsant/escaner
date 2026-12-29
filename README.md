@@ -18,8 +18,8 @@ Toda la app está en [`index.html`](index.html). Se usa desde el navegador y tam
 - **Cámara continua:** muestra el contorno de la hoja en directo, avisa si falta luz o hay que acercarse y puede disparar sola en cada hoja.
 - **Avisa de las fotos borrosas o lejanas** y permite repetirlas sin que la página pierda su sitio.
 - **Guarda** todas las páginas en un PDF, o cada una como imagen, y las **comparte** con otras aplicaciones.
-- **Conserva el documento** en el dispositivo aunque se cierre la app.
-- **GitHub:** guarda y recupera documentos completos en un repositorio privado, con las fotos originales, las páginas retocadas y los ajustes.
+- **Mis documentos:** guarda solos en el dispositivo todos los documentos, con sus fotos originales, para seguir editándolos otro día.
+- **Copias en un archivo:** cada documento se puede guardar en un `.zip` y volver a abrir en este u otro dispositivo.
 
 ## Cómo se usa
 
@@ -28,35 +28,22 @@ Toda la app está en [`index.html`](index.html). Se usa desde el navegador y tam
 3. Toca una página si quieres corregirla: esquinas, giro, filtro o contraste. En **⋯** están las demás opciones: mover, repetir la foto, guardar como imagen o borrar.
 4. Ponle un nombre y pulsa **PDF** para guardarlo o **Compartir** para enviarlo por WhatsApp, Gmail u otra aplicación.
 
-El documento se guarda en el dispositivo hasta que se pulsa **Nuevo**. El navegador puede borrarlo si se limpian sus datos, así que conviene guardar el PDF de lo importante.
 
-## Guardar en GitHub
+## Dónde se guardan los documentos
 
-Cada documento es una carpeta de un repositorio **privado**, distinto de este:
+En el propio navegador, sin cuentas ni servidores. **Nuevo** empieza otro documento y deja el anterior en **Mis documentos**.
+
+Si se borran los datos del navegador o se desinstala, los documentos desaparecen. Por eso conviene pulsar **Guardar copia** en lo importante. Crea un `.zip` con:
 
 ```
-documentos/
-  Nombre del documento/
-    originales/      las fotos tal como se hicieron
-    retocadas/       las páginas ya limpias
-    documento.json   orden de las páginas y ajustes: no lo borres, hace falta para volver a abrirlo
+Nombre del documento/
+  originales/      las fotos tal como se hicieron
+  retocadas/       las páginas ya limpias
+  Nombre del documento.pdf
+  documento.json   orden de las páginas y ajustes: hace falta para volver a abrirlo
 ```
 
-Cada guardado es una sola confirmación: entra entero o no entra. Solo se suben las páginas que han cambiado. El PDF no se sube, porque la app lo vuelve a crear al abrir el documento.
-
-### Conectarlo por primera vez
-
-En la app, pulsa **Guardar en GitHub**. La ventana lleva a los dos formularios ya rellenos:
-
-1. **Crear el repositorio.** Déjalo en privado. Si es público, la app se niega a guardar.
-2. **Crear la llave.** En *Repository access* marca *Only select repositories* y elige solo ese repositorio. El permiso *Contents* debe ser de lectura y escritura.
-3. Copia la llave y pégala en la app.
-
-### Conviene saber
-
-- **La llave es como una contraseña.** Se guarda en el navegador y solo se envía a GitHub. No la compartas. Si pierdes el dispositivo, bórrala en GitHub: *Settings > Developer settings > Personal access tokens*.
-- **Borrar no elimina del todo.** Lo que borras o sustituyes sigue en el historial. Para eliminarlo de verdad, lo más sencillo es borrar el repositorio. Por eso es buena idea usar uno por curso.
-- **Espacio.** GitHub recomienda no pasar de 1 GB por repositorio. La app muestra cuánto ocupa al abrir la lista.
+Para recuperarlo: **Mis documentos > Abrir una copia**.
 
 ## Instalarla
 

@@ -150,9 +150,10 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.flash.on{animation:fl .35s}@keyframes fl{from{opacity:.85}to{opacity:0}}
 .bcam{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;gap:8px;padding:10px 12px;background:var(--glass);position:relative}.bcam button{min-height:50px}#camLuz{position:absolute;right:12px;top:-58px}
 #camSh{width:76px;height:76px;min-height:76px;border-radius:50%;padding:0;background:none;border:4px solid #fff}#camSh i{width:58px;height:58px;border-radius:50%;background:#fff}#camSh:active i{transform:scale(.9)}#camSh:disabled{opacity:.5}
-.drv{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin:0 0 14px}.drv button{padding:0 10px}.drv p{grid-column:1/-1;margin:0!important;color:var(--mute)}
-#drv .cuerpo{display:grid;gap:10px;padding:0 6px}#drv .cuerpo p{padding:0;margin:0;line-height:1.4}#drv .cuerpo p.err{color:var(--acc2);font-weight:600}#drv .cuerpo button,#drv .cuerpo a.btn{justify-content:center;border:1px solid var(--line);width:100%}#drv .cuerpo .go{border-color:transparent}#drv .cuerpo a.btn{color:var(--ink);text-decoration:none}#drv .cuerpo input{width:100%;min-height:48px;font:inherit;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}#drv .cuerpo label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-#drv .lista{display:grid;gap:6px;max-height:52vh;overflow:auto}#drv .cuerpo .lista button{justify-content:flex-start;text-align:left;display:grid;gap:2px;padding:10px 12px;font-weight:600}#drv .lista small{font-weight:400;font-size:13px;color:var(--mute)}#drv progress{width:100%;height:10px;accent-color:var(--acc)}
+.bibf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.bibf button{padding:0 8px}
+#bib .cuerpo{display:grid;gap:8px;padding:0 6px}#bib p{padding:0;margin:0;line-height:1.4}#bib p.err{color:var(--acc2);font-weight:600}#bib p.nota{font-size:13px;padding-top:4px}#bib .cuerpo>button,#bib .btn{justify-content:center;border:1px solid var(--line);width:100%;min-height:50px;position:relative}#bib progress{width:100%;height:10px;accent-color:var(--acc)}
+#bib .lista{display:grid;gap:6px;max-height:50vh;overflow:auto}.fd{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:6px}#bib .fd button{border:1px solid var(--line);min-height:64px}#bib .fd [data-i]{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;justify-content:start;text-align:left;padding:6px 10px}#bib .fd [aria-current]{border-color:var(--ink)}.fd img,.fd i{width:40px;height:50px;object-fit:cover;border:1px solid var(--line);border-radius:4px;background:#fff}.fd span{overflow-wrap:anywhere;font-weight:600;line-height:1.25}.fd small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:2px}#bib .fd .bo{padding:0;justify-content:center;color:var(--mute)}
+.fd.conf{grid-template-columns:1fr 1fr;padding:10px;border:1px solid var(--acc);border-radius:12px}.fd.conf p{grid-column:1/-1;color:var(--ink)}#bib .fd.conf button{justify-content:center;min-height:46px}
 .mpx{position:absolute;left:12px;bottom:10px;background:rgba(20,21,24,.7);color:#fff;font-size:13px;padding:5px 10px;border-radius:99px}.mpx:empty{display:none}.cont{grid-column:1/-1}.bcam .tog{background:#2c2f35;border-color:#4a4e56;color:#fff}.bcam .tog[aria-pressed=true]{background:#3fd07a;border-color:#3fd07a;color:#0b2413}#toast.ac{white-space:nowrap}
 #toast.ac{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 6px 6px 18px}#toast button{background:none;border:0;color:inherit;text-decoration:underline;min-height:44px;padding:0 12px}
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(520px,100%);max-width:none;margin:auto auto 0;border-radius:18px 18px 0 0}dialog::backdrop{background:rgba(10,11,13,.5)}
@@ -189,7 +190,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(520p
         <label class="btn">Elegir varias<input class="vh" type="file" accept="image/*" multiple data-pick></label>
         <button class="btn cont" data-cam><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>Varias hojas seguidas</button>
       </div>
-      <button class="btn" data-drv="abre" style="width:100%;margin-top:10px">Abrir de GitHub</button>
+      <button class="btn" data-bib="lista" style="width:100%;margin-top:10px">Mis documentos</button>
       <label class="chk" style="justify-content:center;margin-top:10px"><input type="checkbox" class="rev">Ajustar a mano cada foto</label>
       <p class="tips">Mejor resultado: el documento sobre una mesa oscura, buena luz y sin flash.</p>
       <div class="inst" id="inst" hidden>
@@ -260,7 +261,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(520p
     <div class="doc">
       <div class="dhead"><h2><input id="docN" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="Nombre del documento" placeholder="Ponle un nombre"></h2><button id="bNew">Nuevo</button></div>
       <p id="docInfo"></p>
-      <div class="drv" id="drvFila"><button data-drv="guarda" id="drvG">Guardar en GitHub</button><button data-drv="abre">Abrir</button><p id="drvE" role="status"></p></div>
+      <div class="bibf"><button data-bib="lista">Mis documentos</button><button data-bib="copia" id="bCopia">Guardar copia</button></div>
       <details class="set" id="setBox">
         <summary id="setSum">Ajustes</summary>
         <div class="lbl">Filtro para las fotos nuevas</div>
@@ -273,7 +274,6 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(520p
         </div>
         <label class="chk"><input type="checkbox" class="rev">Ajustar a mano cada foto</label>
         <label class="chk"><input type="checkbox" id="chkA4">Ajustar los folios a la proporción A4</label>
-        <div class="sr"><button data-drv="ajustes">Repositorio y llave de GitHub</button></div>
         <p class="mli" id="mlInfo"></p>
         <div class="sr"><button id="bAll">Aplicar el filtro a todas las páginas</button></div>
       </details>
@@ -297,7 +297,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(520p
   <div class="listo"><button id="shYa" class="go">Elegir aplicación</button></div>
   <div class="mano"><p>Aquí el navegador no deja enviar archivos a otras apps. Guarda el PDF y adjúntalo en WhatsApp o Gmail.</p><button id="shPdf" class="go">1. Guardar PDF</button><a href="https://wa.me/" target="_blank" rel="noopener">2. Abrir WhatsApp</a><a href="https://mail.google.com/mail/?view=cm&amp;fs=1" target="_blank" rel="noopener">2. Abrir Gmail</a></div>
   <button data-x>Cerrar</button></div></dialog>
-<dialog id="drv" aria-labelledby="drvT"><div class="menu"><b id="drvT"></b><div class="cuerpo" id="drvC"></div></div></dialog>
+<dialog id="bib" aria-labelledby="bibT"><div class="menu"><b id="bibT"></b><div class="cuerpo" id="bibC"></div></div></dialog>
 <div id="toast" role="status"></div>
 <script id="core">
 // ===== núcleo de procesado: se usa en la página y en el proceso en segundo plano (Worker) =====
@@ -1091,24 +1091,31 @@ self.onmessage = async e => { const { id, ...job } = e.data; const r = await pro
 {
 const $ = s => document.querySelector(s);
 const st = { src: null, sd: null, c: null, e: null, base: null, warped: null, P: null, rot: 0, lines: true, mode: 'copy', amt: 55, drag: -1, file: null, editId: null };
-let D = null; // documento de GitHub: { repo, id, ruta, js: huella de documento.json, t, sello, sub: huellas ya subidas }
 let pages = [], pid = Date.now(); // el número de página no se repite entre pestañas
 // ---------- el documento se conserva en este dispositivo (IndexedDB): fotos, resultado y orden ----------
 let bd = null, bdOk = false, bdAviso = false, bdPend = false, bdCola = Promise.resolve(); const bdIds = new Set();
 const bdReq = r => new Promise((s, n) => { r.onsuccess = () => s(r.result); r.onerror = () => n(r.error); });
 const bdFin = t => new Promise((s, n) => { t.oncomplete = () => s(); t.onabort = t.onerror = () => n(t.error); });
+let bdAct = null, bdSig = '', bdT = 0; const bdNum = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7), bdFirma = () => JSON.stringify([$('#docN').value, pages.map(p => p.id)]);
+const bdEst = k => bdReq(bd.transaction('estado').objectStore('estado').get(k));
+async function bdDocs() { return (await bdReq(bd.transaction('estado').objectStore('estado').getAll(IDBKeyRange.bound('d:', 'd:\uffff')))).filter(d => d && Array.isArray(d.orden) && d.orden.length).sort((a, b) => b.t - a.t); }
+async function bdCarga(d) { // lee las páginas de un documento sin tocar el que está abierto
+  const pags = [], ids = []; for (const k of d.orden) { const [v, f] = await Promise.all([bdReq(bd.transaction('paginas').objectStore('paginas').get(k)), bdReq(bd.transaction('fotos').objectStore('fotos').get(k))]); if (!v || !f) continue; ids.push(k);
+    const p = { ...v.p, id: k, file: f }; if (v.blob) { setResult(p, v.blob, v.thumb, v.w, v.h); p.bits = v.bits || null; p.status = 'done'; p.rev = p.revG = 1; } else { p.revG = 'q'; const n = (v.n || 0) + 1; bd.transaction('paginas', 'readwrite').objectStore('paginas').put({ ...v, n }, k); p.status = n > 2 ? 'error' : 'queued'; } pags.push(p); }
+  return { id: d.id, nombre: d.nombre, t: d.t, pags, ids };
+}
 async function recupera() {
   try {
     const q = indexedDB.open('escaner-doc', 1); q.onupgradeneeded = () => { for (const n of ['paginas', 'fotos', 'estado']) q.result.createObjectStore(n); };
-    bd = await bdReq(q); bd.onversionchange = () => bd.close(); bdOk = true;
-    const t = bd.transaction(['paginas', 'fotos', 'estado']), [ks, ps, orden] = await Promise.all([bdReq(t.objectStore('paginas').getAllKeys()), bdReq(t.objectStore('paginas').getAll()), bdReq(t.objectStore('estado').get('orden'))]);
-    if (!ks.length) return; const dn = await bdReq(bd.transaction('estado').objectStore('estado').get('nombre')); if (dn && !$('#docN').value) $('#docN').value = dn; try { D = await bdReq(bd.transaction('estado').objectStore('estado').get('github')) || null; } catch (e) {} const pos = new Map((orden || []).map((k, i) => [k, i])), l = ks.map((k, i) => ({ k, d: ps[i] })).sort((a, b) => (pos.get(a.k) ?? 1e9) - (pos.get(b.k) ?? 1e9) || a.k - b.k), out = [];
-    for (const { k, d } of l) { const f = await bdReq(bd.transaction('fotos').objectStore('fotos').get(k)); if (!f) continue; bdIds.add(k);
-      const p = { ...d.p, id: k, file: f }; if (d.blob) { setResult(p, d.blob, d.thumb, d.w, d.h); p.bits = d.bits || null; p.status = 'done'; p.rev = p.revG = 1; } else { p.revG = 'q'; const n = (d.n || 0) + 1; bd.transaction('paginas', 'readwrite').objectStore('paginas').put({ ...d, n }, k); if (n > 2) p.status = 'error'; else { p.status = 'queued'; queue.push(p); } } out.push(p); }
-    if (!out.length) return; pages = out.concat(pages); updCount(); if (queue.length) pump();
+    bd = await bdReq(q); bd.onversionchange = () => bd.close(); bdOk = true; bdAct = await bdEst('actual') || bdNum();
+    const ks = await bdReq(bd.transaction('paginas').objectStore('paginas').getAllKeys()), docs = await bdDocs(); if (!ks.length) return;
+    // páginas sin ficha (de la versión anterior de la app o de otra pestaña): se añaden al documento actual
+    const mio = docs.find(d => d.id === bdAct), con = new Set(docs.flatMap(d => d.orden)), viejo = await bdEst('orden') || [], pos = new Map(viejo.map((k, i) => [k, i])), sueltas = ks.filter(k => !con.has(k)).sort((a, b) => (pos.get(a) ?? 1e9) - (pos.get(b) ?? 1e9) || a - b);
+    const d = { id: bdAct, t: mio ? mio.t : Date.now(), nombre: mio ? mio.nombre : await bdEst('nombre') || '', orden: (mio ? mio.orden : []).concat(sueltas) }; if (!d.orden.length) return; const n = await bdCarga(d); if (!n.pags.length) return;
+    n.ids.forEach(k => bdIds.add(k)); if (n.nombre && !$('#docN').value) $('#docN').value = n.nombre; pages = n.pags.concat(pages); bdT = d.t; bdSig = bdFirma(); if (sueltas.length) bdSig = ''; for (const p of n.pags) if (p.status === 'queued') queue.push(p); updCount(); if (queue.length) pump();
     if ($('#v-home').classList.contains('on')) show('v-doc'); else if ($('#v-doc').classList.contains('on')) renderDoc();
-    toast(out.length === 1 ? 'Documento recuperado: 1 página' : 'Documento recuperado: ' + out.length + ' páginas');
-  } catch (e) { if (!bd) bdOk = false; }
+    toast(n.pags.length === 1 ? 'Documento recuperado: 1 página' : 'Documento recuperado: ' + n.pags.length + ' páginas');
+  } catch (e) { if (!bd) bdOk = false; else if (!bdAct) bdAct = bdNum(); }
 }
 // guarda solo lo que ha cambiado; una vez detrás de otra
 function guarda() { if (bdPend) return; bdPend = true; bdCola = bdCola.then(() => { bdPend = false; return bdSync(); }); }
@@ -1117,7 +1124,8 @@ async function bdSync() {
   try {
     const now = new Set(pages.map(p => p.id)), t0 = bd.transaction(['paginas', 'fotos', 'estado'], 'readwrite'); // primero lo que libera espacio
     for (const k of bdIds) if (!now.has(k)) { t0.objectStore('paginas').delete(k); t0.objectStore('fotos').delete(k); bdIds.delete(k); }
-    t0.objectStore('estado').put(pages.map(p => p.id), 'orden'); t0.objectStore('estado').put($('#docN').value, 'nombre'); t0.objectStore('estado').put(D, 'github'); await bdFin(t0);
+    { const e = t0.objectStore('estado'), f = bdFirma(); if (f !== bdSig || pages.some(p => p.status === 'done' && p.blob && p.revG !== p.rev)) { bdT = Date.now(); bdSig = f; }
+      if (pages.length) e.put({ id: bdAct, nombre: $('#docN').value.trim(), orden: pages.map(p => p.id), t: bdT }, 'd:' + bdAct); else e.delete('d:' + bdAct); e.put(bdAct, 'actual'); for (const k of ['orden', 'nombre', 'github', 'drive']) e.delete(k); } await bdFin(t0);
     for (const p of pages.slice()) { const done = p.status === 'done' && p.blob, v = done ? p.rev : 'q'; if (p.revG === v) continue; if (!done && bdIds.has(p.id) && !p.nf) continue; // mientras se vuelve a procesar, vale lo guardado
       const t = bd.transaction(['paginas', 'fotos'], 'readwrite'), { shape, rot, skew, mode, amt, lines, warn, cal, fx, name } = p; if (!bdIds.has(p.id) || p.nf) { t.objectStore('fotos').put(p.file, p.id); p.nf = false; }
       t.objectStore('paginas').put({ p: { shape, rot, skew, mode, amt, lines, warn, cal, fx, name }, ...(done ? { blob: p.blob, thumb: p.thumb, bits: p.bits || null, w: p.w, h: p.h } : {}) }, p.id); await bdFin(t); p.revG = v; bdIds.add(p.id); if (!pages.includes(p)) guarda(); }
@@ -1713,15 +1721,15 @@ $('#aiUndo').onclick = async () => { const v = aiPast.pop(); if (!v) return; con
 
 // ---------- documento ----------
 function updCount() {
-  guarda(); drvEstado();
+  guarda();
   const n = pages.length, k = pending();
   $('#count').textContent = n + (k ? ' · procesando ' + k : ''); $('#bDoc').disabled = !n;
-  $('#bPdf').disabled = $('#bShare').disabled = !n || !!k; $('#bPdf span').textContent = k ? 'Faltan ' + k : 'PDF';
+  $('#bPdf').disabled = $('#bShare').disabled = $('#bCopia').disabled = !n || !!k; $('#bPdf span').textContent = k ? 'Faltan ' + k : 'PDF';
 }
 $('#bDoc').onclick = () => show('v-doc');
 function renderDoc() {
   const n = pages.length, k = pending();
-  $('#docInfo').textContent = n ? n + (n === 1 ? ' página' : ' páginas') + (k ? ', ' + k + ' en proceso' : '') + (bdOk ? '. Se conservan en este dispositivo hasta que empieces un documento nuevo.' : '. Se conservan mientras esta pestaña siga abierta.') : 'Haz fotos o elige varias de la galería: se procesan solas, una tras otra.';
+  $('#docInfo').textContent = n ? n + (n === 1 ? ' página' : ' páginas') + (k ? ', ' + k + ' en proceso' : '') + (bdOk ? '. Se guarda solo en este dispositivo.' : '. Se conservan mientras esta pestaña siga abierta.') : 'Haz fotos o elige varias de la galería: se procesan solas, una tras otra.';
   $('#grid').innerHTML = pages.map((p, i) => {
     const st2 = p.status === 'queued' ? '<span class="stt">En cola</span>' : p.status === 'working' ? '<span class="stt">Procesando…</span>' : p.status === 'error' ? '<span class="stt err">Error</span>' : '';
     const img = p.turl ? `<img src="${p.turl}" alt="Página ${i + 1}">` : '';
@@ -1763,11 +1771,12 @@ document.querySelectorAll('.rev').forEach(x => x.onchange = () => { cfg.review =
 $('#bAll').onclick = () => { const todo = pages.filter(p => p.mode !== cfg.mode || p.status === 'error'); if (!todo.length) return toast('Todas las páginas ya usan ese filtro');
   todo.forEach(p => { p.mode = cfg.mode; requeue(p); }); updCount(); renderDoc(); toast('Aplicando el filtro a ' + todo.length + (todo.length === 1 ? ' página' : ' páginas')); };
 let clearArm = 0;
-$('#bNew').onclick = () => {
+$('#bNew').onclick = async () => {
   if (!pages.length) return;
+  if (bdOk && !clearArm) { const b = $('#bNew'); b.disabled = true; try { await bdCambia(async () => ({ pags: [] })); toast('Guardado en Mis documentos'); return; } catch (e) { toast('No cabe en este dispositivo: guarda antes una copia o el PDF'); } finally { b.disabled = false; } }
   if (Date.now() - clearArm > 3000) { clearArm = Date.now(); $('#bNew').textContent = '¿Borrar todo?'; setTimeout(() => $('#bNew').textContent = 'Nuevo', 3000); return; }
   pages.forEach(p => { if (p.url) URL.revokeObjectURL(p.url); if (p.turl && p.turl !== p.url) URL.revokeObjectURL(p.turl); });
-  pages = []; D = null; queue.length = 0; clearArm = 0; $('#docN').value = ''; $('#bNew').textContent = 'Nuevo'; updCount(); renderDoc(); toast('Documento vacío');
+  pages = []; queue.length = 0; clearArm = 0; $('#docN').value = ''; $('#bNew').textContent = 'Nuevo'; updCount(); renderDoc(); toast('Documento vacío');
 };
 async function makePdf(pages) {
   const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
@@ -1797,7 +1806,7 @@ async function pdfListo() { // el PDF con las páginas terminadas, o null si no 
   const d = new Date(), z = v => String(v).padStart(2, '0'), stamp = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes()), nm = ok.map(p => p.name).find(Boolean), dn = $('#docN').value.replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+|\.+$/g, '');
   return { name: (dn || (nm ? nm + '-' : 'escaneo-') + stamp) + '.pdf', blob: await makePdf(ok) };
 }
-$('#docN').onchange = () => { guarda(); drvEstado(); }; $('#docN').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+$('#docN').onchange = guarda; $('#docN').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 $('#bPdf').onclick = async () => { const f = await pdfListo(); if (f) await saveFile(f.name, f.blob); };
 // Compartir: el menú del teléfono (WhatsApp, Gmail, Drive…) recibe el PDF. Dentro de claude.ai el navegador no lo permite: se guarda y se adjunta a mano.
 const hojaSh = $('#hoja'); let shF = null;
@@ -1806,120 +1815,70 @@ async function lanzaSh() { try { await navigator.share({ files: [shF], title: sh
 $('#bShare').onclick = async () => { const f = await pdfListo(); if (!f) return; shF = new File([f.blob], f.name, { type: 'application/pdf' }); if (puedeSh(shF)) return void lanzaSh(); hojaSh.dataset.m = 'mano'; hojaSh.showModal(); };
 $('#shYa').onclick = lanzaSh; $('#shPdf').onclick = () => saveFile(shF.name, shF);
 hojaSh.onclick = e => { if (e.target === hojaSh || e.target.closest('[data-x]')) hojaSh.close(); };
-// ---------- GitHub ----------
-// Un repositorio privado: documentos/<nombre>/originales, /retocadas y documento.json (orden y ajustes). Cada guardado es una sola confirmación: entra entero o no entra.
-// La llave (fine-grained token) solo debe servir para ese repositorio. Se guarda en este navegador y solo se envía a api.github.com
-const drvDlg = $('#drv'), drvC = $('#drvC'), RAIZ = 'documentos/', IND = RAIZ + 'indice.json', dErr = (c, m) => Object.assign(new Error(m || c), { c });
-const gh = { repo: /^[\w-]+\.github\.io$/.test(location.hostname) ? location.hostname.split('.')[0] + '/escaner-documentos' : '', llave: '' }; try { Object.assign(gh, JSON.parse(localStorage.getItem('escaner-github') || '{}')); } catch (e) {}
-const ghPon = () => { try { localStorage.setItem('escaner-github', JSON.stringify(gh)); } catch (e) {} };
-let drvOcupa = false, drvAb = null, drvAv = null; const espera = ms => new Promise(r => setTimeout(r, window.__rapido ? 5 : ms));
-const drvLimpia = s => String(s || '').normalize('NFC').replace(/[\\/:*?"<>|\x00-\x1f\x7f]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s.]+|[\s.]+$/g, '').slice(0, 60).trim();
-// peticiones: reintenta los fallos pasajeros y respeta las pausas que pida GitHub
-async function gF(ruta, o = {}, libre = []) {
-  for (let i = 0; ; i++) {
-    if (drvAb && drvAb.signal.aborted) throw dErr('parado'); let r = null;
-    try { r = await fetch('https://api.github.com/repos/' + gh.repo + ruta, { cache: 'no-store', method: o.method || 'GET', body: o.body ? JSON.stringify(o.body) : undefined, signal: drvAb ? drvAb.signal : undefined, headers: { Accept: o.crudo ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', Authorization: 'Bearer ' + gh.llave, ...(o.body ? { 'Content-Type': 'application/json' } : {}) } }); } catch (e) { if (drvAb && drvAb.signal.aborted) throw dErr('parado'); }
-    if (r && (r.ok || libre.includes(r.status))) { if (!o.lee || !r.ok) return r; try { r.v = await r[o.lee](); return r; } catch (e) { r = null; if (drvAb && drvAb.signal.aborted) throw dErr('parado'); } } // un corte a medio archivo también se reintenta
-    let m = ''; if (r) try { m = (await r.json()).message || ''; } catch (e) {}
-    if (r && r.status === 401) throw dErr('llave');
-    const ra = r && +r.headers.get('retry-after'), re = r && r.headers.get('x-ratelimit-remaining') === '0' && +r.headers.get('x-ratelimit-reset') * 1000 - Date.now(), lento = r && (r.status === 429 || r.status === 403 && (ra || re || /rate limit/i.test(m)));
-    if (lento) { const s = Math.max(1, Math.ceil(ra || (re ? re / 1000 : 60))); if (s > 180 || i >= 6) throw dErr('limite'); if (drvAv) drvAv(`GitHub pide ir más despacio. Sigo solo en ${s} segundos…`); for (let k = 0; k < s; k++) { await espera(1000); if (drvAb && drvAb.signal.aborted) throw dErr('parado'); } continue; }
-    if (r && r.status === 403) throw dErr('permiso', m); if (r && r.status < 500) throw dErr(r.status === 404 ? 'falta' : r.status === 422 ? 'invalido' : 'http', r.status + ' ' + m);
-    if (i >= 4) throw dErr(r ? 'github' : 'red'); await espera(700 * 2 ** i + Math.random() * 400);
-  }
+// ---------- mis documentos y copias en archivo ----------
+const bibDlg = $('#bib'), bibC = $('#bibC'), bErr = (c, m) => Object.assign(new Error(m || c), { c }); let bibOcupa = false, bibUrls = [];
+try { localStorage.removeItem('escaner-github'); } catch (e) {} // la llave de una versión anterior ya no se usa
+const bibEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const bibFecha = t => t ? new Date(+t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const bibNombre = d => d.nombre || 'Escaneo sin nombre';
+function bibVe(t, h) { $('#bibT').textContent = t; bibC.innerHTML = h; if (!bibDlg.open) bibDlg.showModal(); }
+const bibBot = (sel, f) => bibC.querySelectorAll(sel).forEach(b => b.onclick = f), bibCierra = () => { if (!bibOcupa) bibDlg.close(); };
+bibDlg.addEventListener('cancel', e => { if (bibOcupa) e.preventDefault(); }); bibDlg.addEventListener('close', () => { bibUrls.forEach(u => URL.revokeObjectURL(u)); bibUrls = []; }); bibDlg.onclick = e => { if (e.target === bibDlg) bibCierra(); };
+const BMSG = { sitio: 'No queda espacio en este dispositivo para guardar el documento abierto. Guarda una copia o el PDF y borra algo antes de seguir.', nozip: 'Ese archivo no es una copia de esta app o está incompleto.', roto: 'La copia está incompleta o dañada.', nueva: 'Esta copia se hizo con una versión más nueva de la app. Recarga la página.', vacio: 'Ese documento ya no está en este dispositivo.', grande: 'El documento es demasiado grande para una sola copia. Divídelo en dos.' };
+function bibFallo(e) { console.log('biblioteca', e && e.c, e && e.message); bibVe('No se ha podido completar', `<p class="err">${BMSG[e && e.c] || bibEsc(e && e.message || 'Error desconocido')}</p><button data-c>Cerrar</button>`); bibBot('[data-c]', bibCierra); }
+async function bibTrabaja(t, f) { bibOcupa = true; bibVe(t, '<p id="bibP" role="status">Un momento…</p><progress id="bibB" max="1" value="0"></progress>'); try { return await f((a, b, m) => { $('#bibP').textContent = m; $('#bibB').value = a / b; }); } finally { bibOcupa = false; } }
+// cambia de documento: primero se asegura de que el abierto está guardado
+async function bdCambia(trae) {
+  if (bdOk) { bdCola = bdCola.then(bdSync); await bdCola; if (!pages.every(p => bdIds.has(p.id) && (p.status !== 'done' || p.revG === p.rev))) throw bErr('sitio'); }
+  const n = await trae(); for (const p of pages) { if (p.url) URL.revokeObjectURL(p.url); if (p.turl && p.turl !== p.url) URL.revokeObjectURL(p.turl); }
+  queue.length = 0; pages = n.pags; bdIds.clear(); (n.ids || []).forEach(k => bdIds.add(k)); bdAct = n.id || bdNum(); bdT = n.t || 0; $('#docN').value = n.nombre || ''; bdSig = n.t ? bdFirma() : ''; for (const p of pages) if (p.status === 'queued') queue.push(p);
+  clearArm = 0; $('#bNew').textContent = 'Nuevo'; updCount(); show('v-doc'); if (queue.length) pump();
 }
-const gJ = async (u, o) => (await gF(u, { ...o, lee: 'json' })).v;
-const gB64 = b => new Promise((s, n) => { const f = new FileReader(); f.onload = () => s(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = () => n(f.error); f.readAsDataURL(b); });
-// la huella es la que usa Git: sirve para no subir dos veces lo mismo y para comprobar lo que se descarga
-const gHuella = async b => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1', await new Blob(['blob ' + b.size + '\0', b]).arrayBuffer())), v => v.toString(16).padStart(2, '0')).join('');
-async function gSube(b) { const r = await gJ('/git/blobs', { method: 'POST', body: { content: await gB64(b), encoding: 'base64' } }); if (r.sha !== await gHuella(b)) throw dErr('github', 'huella distinta'); return r.sha; }
-const gBaja = async (sha, tipo) => { const b = (await gF('/git/blobs/' + sha, { crudo: true, lee: 'blob' })).v, c = new Blob([b], { type: tipo || '' }); if (await gHuella(c) !== sha) throw dErr('roto'); return c; };
-// el repositorio tiene que ser privado: si no, no se guarda nada
-async function gRepo() { const r = await gF('', {}, [404]); if (r.status === 404) throw dErr('repo'); const j = await r.json(); if (!j.private) throw dErr('publico'); gh.kb = j.size || 0; return j; }
-async function gCabeza(rama, crea) {
-  let r = await gF('/git/ref/heads/' + encodeURIComponent(rama), {}, [404, 409]);
-  if (!r.ok) { if (!crea) return null; await gF('/contents/LEEME.md', { method: 'PUT', body: { message: 'Primer guardado', content: await gB64(new Blob(['# Documentos del escáner\n\nCada carpeta de `documentos` es un documento: las fotos originales, las páginas retocadas y `documento.json`, que hace falta para volver a abrirlo en la app.\n'])) } }, [409, 422]); r = await gF('/git/ref/heads/' + encodeURIComponent(rama)); }
-  const sha = (await r.json()).object.sha, arbol = (await gJ('/git/commits/' + sha)).tree.sha, t = await gJ('/git/trees/' + arbol + '?recursive=1'); if (t.truncated) throw dErr('grande'); return { sha, arbol, a: new Map(t.tree.filter(x => x.type === 'blob').map(x => [x.path, x.sha])) };
+async function bibLista() {
+  if (bibOcupa) return; let l = [], uso = '';
+  if (bdOk) try { bdCola = bdCola.then(bdSync); await bdCola; l = await bdDocs(); try { const e = await navigator.storage.estimate(), mb = e.usage / 1048576; if (mb >= 1) uso = ` Ocupan ${mb < 1000 ? Math.round(mb) + ' MB' : (mb / 1024).toFixed(1).replace('.', ',') + ' GB'}.`; } catch (e) {}
+    for (const d of l) { const p = await bdReq(bd.transaction('paginas').objectStore('paginas').get(d.orden[0])); if (p && p.thumb) { d.u = URL.createObjectURL(p.thumb); bibUrls.push(d.u); } } } catch (e) { return bibFallo(e); }
+  bibVe('Mis documentos', `${l.length ? `<div class="lista">${l.map((d, i) => `<div class="fd" data-f="${i}"><button data-i="${i}"${d.id === bdAct ? ' aria-current="true"' : ''}>${d.u ? `<img src="${d.u}" alt="">` : '<i></i>'}<span>${bibEsc(bibNombre(d))}<small>${d.orden.length} ${d.orden.length === 1 ? 'página' : 'páginas'} · ${d.id === bdAct ? 'abierto ahora' : bibFecha(d.t)}</small></span></button><button data-b="${i}" class="bo" aria-label="Borrar ${bibEsc(bibNombre(d))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13"/></svg></button></div>`).join('')}</div>` : `<p>${bdOk ? 'Todavía no hay documentos.' : 'Este navegador no deja guardar documentos.'}</p>`}
+  <label class="btn">Abrir una copia<input class="vh" type="file" accept=".zip,application/zip,application/x-zip-compressed" id="bibF"></label><button data-c>Cerrar</button>${bdOk ? `<p class="nota">Se guardan solos en este navegador.${uso} Si se borran sus datos, desaparecen: guarda una copia de lo importante.</p>` : ''}`);
+  bibBot('[data-c]', bibCierra); $('#bibF').onchange = e => { const f = e.target.files[0]; if (f) bibImporta(f); };
+  bibBot('[data-i]', async e => { const d = l[+e.currentTarget.dataset.i]; if (d.id === bdAct) { bibDlg.close(); return show('v-doc'); } try { await bibTrabaja('Abriendo…', () => bdCambia(async () => { const n = await bdCarga(d); if (!n.pags.length) throw bErr('vacio'); return n; })); bibDlg.close(); } catch (x) { bibFallo(x); } });
+  bibBot('[data-b]', e => { const i = +e.currentTarget.dataset.b, d = l[i], f = bibC.querySelector(`[data-f="${i}"]`); f.className = 'fd conf'; f.innerHTML = `<p>¿Borrar «${bibEsc(bibNombre(d))}» con sus fotos originales? No se puede deshacer.</p><button data-si class="mal">Borrar</button><button data-no>No</button>`; f.querySelector('[data-no]').onclick = bibLista; f.querySelector('[data-no]').focus();
+    f.querySelector('[data-si]').onclick = async () => { try { if (d.id === bdAct) { pages.forEach(p => { if (p.url) URL.revokeObjectURL(p.url); if (p.turl && p.turl !== p.url) URL.revokeObjectURL(p.turl); }); pages = []; queue.length = 0; $('#docN').value = ''; updCount(); renderDoc(); }
+      else { const t = bd.transaction(['paginas', 'fotos', 'estado'], 'readwrite'); for (const k of d.orden) { t.objectStore('paginas').delete(k); t.objectStore('fotos').delete(k); } t.objectStore('estado').delete('d:' + d.id); await bdFin(t); } bibLista(); } catch (x) { bibFallo(x); } }; });
 }
-const gJson = async sha => JSON.parse(await (await gBaja(sha)).text());
-const gIndice = async a => { try { const j = a.has(IND) ? await gJson(a.get(IND)) : null; return j && j.docs && typeof j.docs === 'object' ? j.docs : {}; } catch (e) { if (e.c && e.c !== 'roto' && e.c !== 'falta') throw e; return {}; } };
-const drvAj = p => { const { shape, rot, skew, mode, amt, lines, warn, cal, fx, name } = p; return { shape, rot, skew, mode, amt, lines, warn, cal, fx, name }; };
-// resumen de cómo está el documento, para saber si hay algo sin guardar
-const drvSello = () => { const s = JSON.stringify([$('#docN').value.trim(), pages.map(p => [p.id, p.status, p.blob ? p.blob.size : 0, p.file ? p.file.size : 0, drvAj(p)])]); let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = a * 33 ^ c; b = b * 31 + c | 0; } return s.length + '.' + (a >>> 0) + '.' + (b >>> 0); };
-const drvAlDia = () => !!D && !!D.sello && D.repo === gh.repo && D.sello === drvSello();
-const drvFecha = t => new Date(+t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-function drvEstado() { const n = pages.length, k = pending(), al = n && !k && drvAlDia(), e = $('#drvE'); $('#drvFila').hidden = !n; $('#drvG').disabled = !!k || drvOcupa; e.textContent = !n ? '' : al ? 'Guardado en GitHub' + (D.t ? ' el ' + drvFecha(D.t) : '') + '.' : D && D.js ? 'Hay cambios sin guardar en GitHub.' : ''; e.hidden = !e.textContent; }
-
-// ---------- guardar
-async function drvGuarda(aviso, forma) {
-  const lista = pages.slice(), sello = drvSello(), N = lista.length; aviso(0, 1, 'Conectando…'); const R = await gRepo(); let C = await gCabeza(R.default_branch, true);
-  if (D && (D.repo !== gh.repo || forma === 'copia')) D = null; if (!D) D = { repo: gh.repo, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), sub: [] }; const yo = D; guarda();
-  const mira = () => { if (!yo.ruta) return; const h = C.a.get(yo.ruta + 'documento.json'); if (!h) { yo.ruta = null; yo.js = null; } else if (h !== yo.js && forma !== 'sustituye') throw dErr('conflicto'); }; mira();
-  if (yo.ruta && drvAlDia()) return N; // no hay nada nuevo
-  const z = Math.max(2, String(N).length), nom = [], idx = [], hay = new Set([...C.a.values(), ...(yo.sub || [])]); // [ruta dentro de la carpeta, huella]
-  const pon = async (ruta, b) => { const h = await gHuella(b); if (!hay.has(h)) { await gSube(b); hay.add(h); yo.sub = (yo.sub || []).concat(h); guarda(); } nom.push([ruta, h]); return h; };
-  try {
-    for (let i = 0; i < N; i++) { const p = lista[i], nn = String(i + 1).padStart(z, '0'), ext = ((p.file.name || '').match(/\.([a-z0-9]{2,5})$/i) || [, (p.file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')])[1].toLowerCase(), di = `Guardando página ${i + 1} de ${N}…`; drvAv = t => aviso(i, N + 1, t); aviso(i, N + 1, di);
-      const foto = await pon('originales/' + nn + '.' + ext, p.file); aviso(i + .7, N + 1, di); const hecha = p.status === 'done' && p.blob, pag = hecha ? await pon('retocadas/' + nn + (p.blob.type === 'image/png' ? '.png' : '.jpg'), p.blob) : null;
-      idx.push({ foto, tf: p.file.type, nf: p.file.name || '', ...(hecha ? { pag, tp: p.blob.type, w: p.w, h: p.h, mono: !!p.bits } : {}), aj: drvAj(p) }); }
-    for (let v = 0; ; v++) { // si otro dispositivo guarda a la vez, se repite sobre lo último
-      aviso(N, N + 1, 'Terminando…'); const d = new Date(), base = drvLimpia($('#docN').value) || `Escaneo ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, usadas = new Set([...C.a.keys()].filter(k => k.startsWith(RAIZ) && k.split('/').length > 2).map(k => k.split('/')[1].toLowerCase()));
-      const mia = yo.ruta && yo.ruta.split('/')[1]; let car = base; for (let q = 2; usadas.has(car.toLowerCase()) && car.toLowerCase() !== (mia || '').toLowerCase(); q++) car = base + ' (' + q + ')'; if (mia && !$('#docN').value.trim()) car = mia;
-      const ruta = RAIZ + car + '/', t = Date.now(), js = new Blob([JSON.stringify({ app: 'escaner', v: 1, id: yo.id, nombre: $('#docN').value.trim(), guardado: t, paginas: idx })]), jh = await gSube(js), docs = await gIndice(C.a); if (mia) delete docs[mia]; docs[car] = { n: N, t }; const ih = await gSube(new Blob([JSON.stringify({ docs }, null, 1)]));
-      const quiero = new Map([...nom.map(([r, h]) => [ruta + r, h]), [ruta + 'documento.json', jh], [IND, ih]]), cam = [...quiero].filter(([k, h]) => C.a.get(k) !== h).map(([path, sha]) => ({ path, mode: '100644', type: 'blob', sha })); if (yo.ruta) for (const k of C.a.keys()) if (k.startsWith(yo.ruta) && !quiero.has(k)) cam.push({ path: k, mode: '100644', type: 'blob', sha: null });
-      const ar = await gJ('/git/trees', { method: 'POST', body: { base_tree: C.arbol, tree: cam } }), co = await gJ('/git/commits', { method: 'POST', body: { message: `${car}: ${N} ${N === 1 ? 'página' : 'páginas'}`, tree: ar.sha, parents: [C.sha] } });
-      if (drvAb && drvAb.signal.aborted) throw dErr('parado'); const ab = drvAb; drvAb = null; // este último paso ya no se para a medias
-      const r = await gF('/git/refs/heads/' + encodeURIComponent(R.default_branch), { method: 'PATCH', body: { sha: co.sha, force: false } }, [409, 422]); if (r.ok) { Object.assign(yo, { ruta, js: jh, t, sello, sub: [] }); guarda(); return N; }
-      drvAb = ab; if (v >= 3) throw dErr('github'); C = await gCabeza(R.default_branch); mira(); }
-  } catch (e) { if (e.c === 'invalido' || e.c === 'falta') { yo.sub = []; guarda(); } throw e; } finally { drvAv = null; }
+// ---------- archivo .zip sin comprimir (las fotos ya lo están): se abre con cualquier programa
+const CRCT = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xEDB88320 : n >>> 1; return n >>> 0; }), crc = u => { let c = -1; for (let i = 0; i < u.length; i++) c = CRCT[(c ^ u[i]) & 255] ^ c >>> 8; return (c ^ -1) >>> 0; };
+async function zipHaz(L, aviso) {
+  const enc = new TextEncoder(), d = new Date(), h = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1, f = d.getFullYear() - 1980 << 9 | d.getMonth() + 1 << 5 | d.getDate(), P = [], C = []; let o = 0, tc = 0;
+  for (let i = 0; i < L.length; i++) { const [n, b] = L[i]; aviso(i, L.length); const nb = enc.encode(n), c = crc(new Uint8Array(await b.arrayBuffer())), v = new DataView(new ArrayBuffer(30)), w = new DataView(new ArrayBuffer(46));
+    [[0, 0x04034b50, 4], [4, 20], [6, 0x800], [8, 0], [10, h], [12, f], [14, c, 4], [18, b.size, 4], [22, b.size, 4], [26, nb.length], [28, 0]].forEach(([p, x, t]) => t ? v.setUint32(p, x, true) : v.setUint16(p, x, true));
+    [[0, 0x02014b50, 4], [4, 20], [6, 20], [8, 0x800], [10, 0], [12, h], [14, f], [16, c, 4], [20, b.size, 4], [24, b.size, 4], [28, nb.length], [42, o, 4]].forEach(([p, x, t]) => t ? w.setUint32(p, x, true) : w.setUint16(p, x, true));
+    P.push(v.buffer, nb, b); C.push(w.buffer, nb); o += 30 + nb.length + b.size; tc += 46 + nb.length; if (o + tc > 4e9) throw bErr('grande'); }
+  const z = new DataView(new ArrayBuffer(22)); z.setUint32(0, 0x06054b50, true); z.setUint16(8, L.length, true); z.setUint16(10, L.length, true); z.setUint32(12, tc, true); z.setUint32(16, o, true); return new Blob([...P, ...C, z.buffer], { type: 'application/zip' });
 }
-// ---------- abrir: se descarga y comprueba todo antes de tocar el documento que está abierto
-async function drvLista() { const R = await gRepo(), C = await gCabeza(R.default_branch); if (!C) return []; const docs = await gIndice(C.a), o = []; for (const [k, h] of C.a) { const m = k.match(/^documentos\/([^/]+)\/documento\.json$/); if (m) { const ru = RAIZ + m[1] + '/', i = docs[m[1]] || {}; o.push({ car: m[1], ruta: ru, js: h, t: i.t || 0, n: [...C.a.keys()].filter(x => x.startsWith(ru + 'originales/')).length }); } } return o.sort((a, b) => b.t - a.t || a.car.localeCompare(b.car)); }
-async function drvAbre(c, aviso) {
-  aviso(0, 1, 'Abriendo…'); const j = await gJson(c.js); if (j.app !== 'escaner' || !Array.isArray(j.paginas) || !j.paginas.length) throw dErr('roto'); if (j.v > 1) throw dErr('nueva'); const out = [], N = j.paginas.length;
-  for (let i = 0; i < N; i++) { const g = j.paginas[i], di = `Descargando página ${i + 1} de ${N}…`; drvAv = t => aviso(i, N, t); aviso(i, N, di); const f = await gBaja(g.foto, g.tf || 'image/jpeg'), p = { ...g.aj, id: ++pid, file: new File([f], g.nf || 'original', { type: f.type }), status: 'error' }; aviso(i + .7, N, di);
-    if (g.pag) try { const b = await gBaja(g.pag, g.tp), m = await createImageBitmap(b), k = mk(m.width, m.height), x = k.getContext('2d', { willReadFrequently: g.mono }); x.drawImage(m, 0, 0); m.close(); p.sal = [b, await thumbOf(k), k.width, k.height, g.mono ? await bitsOf(x.getImageData(0, 0, k.width, k.height)) : null]; } catch (e) { if (e.c && e.c !== 'roto' && e.c !== 'falta') throw e; p.sal = null; p.status = 'queued'; } // la retocada falta o está dañada: se rehace con la foto original y los mismos ajustes
-    out.push(p); }
-  for (const p of pages) { if (p.url) URL.revokeObjectURL(p.url); if (p.turl && p.turl !== p.url) URL.revokeObjectURL(p.turl); } queue.length = 0;
-  for (const p of out) { const s = p.sal; delete p.sal; if (s) { setResult(p, s[0], s[1], s[2], s[3]); p.bits = s[4]; p.status = 'done'; p.rev = 1; } else if (p.status === 'queued') queue.push(p); }
-  pages = out; $('#docN').value = j.nombre || ''; D = { repo: gh.repo, id: j.id, ruta: c.ruta, js: c.js, t: j.guardado, sub: [] }; D.sello = drvSello(); updCount(); show('v-doc'); if (queue.length) pump(); return N;
+async function zipLee(f) { // nombre → función que devuelve su contenido ya comprobado
+  const q = async (a, b) => new DataView(await f.slice(a, b).arrayBuffer()), n0 = Math.max(0, f.size - 65557), z = await q(n0, f.size); let e = z.byteLength - 22; while (e >= 0 && z.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw bErr('nozip');
+  const n = z.getUint16(e + 10, true), a = z.getUint32(e + 16, true), c = await q(a, a + z.getUint32(e + 12, true)), M = new Map(); let p = 0;
+  for (let i = 0; i < n; i++) { if (p + 46 > c.byteLength || c.getUint32(p, true) !== 0x02014b50) throw bErr('roto'); const met = c.getUint16(p + 10, true), cr = c.getUint32(p + 16, true), t = c.getUint32(p + 20, true), ln = c.getUint16(p + 28, true), of = c.getUint32(p + 42, true), nom = new TextDecoder().decode(new Uint8Array(c.buffer, p + 46, ln));
+    M.set(nom, async tipo => { const l = await q(of, of + 30); if (l.byteLength < 30 || l.getUint32(0, true) !== 0x04034b50) throw bErr('roto'); const s = of + 30 + l.getUint16(26, true) + l.getUint16(28, true); let b = f.slice(s, s + t); if (met === 8) b = await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(); else if (met) throw bErr('roto'); const u = new Uint8Array(await b.arrayBuffer()); if (crc(u) !== cr) throw bErr('roto'); return new Blob([u], { type: tipo || '' }); });
+    p += 46 + ln + c.getUint16(p + 30, true) + c.getUint16(p + 32, true); } return M;
 }
-// ---------- ventana
-const drvEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-function drvVe(t, h) { $('#drvT').textContent = t; drvC.innerHTML = h; if (!drvDlg.open) drvDlg.showModal(); }
-const drvBot = (sel, f) => { const b = drvC.querySelector(sel); if (b) b.onclick = f; };
-const drvCierra = () => { if (!drvOcupa) drvDlg.close(); };
-drvDlg.addEventListener('cancel', e => { if (drvOcupa) e.preventDefault(); }); drvDlg.onclick = e => { if (e.target === drvDlg) drvCierra(); };
-const DMSG = { llave: 'La llave no vale o ha caducado. Crea otra y pégala en los ajustes.', permiso: 'La llave no puede escribir en ese repositorio. Al crearla, elige el repositorio y da a «Contents» permiso de lectura y escritura.', repo: 'No encuentro ese repositorio. Comprueba el nombre y que la llave lo tenga seleccionado.', publico: 'Ese repositorio es público: cualquiera vería tus documentos. No he subido nada. Hazlo privado o usa otro.', limite: 'GitHub no admite más envíos por ahora. Vuelve a intentarlo dentro de una hora: seguirá donde se quedó.', red: 'Sin conexión. Vuelve a intentarlo: seguirá donde se quedó.', github: 'GitHub no responde bien ahora. Vuelve a intentarlo en un rato.', falta: 'Falta algún archivo en GitHub. Vuelve a intentarlo.', invalido: 'GitHub ha rechazado el guardado. Vuelve a intentarlo.', roto: 'Este documento está incompleto o se ha modificado fuera de la app.', nueva: 'Este documento se guardó con una versión más nueva de la app. Recarga la página.', grande: 'Ese repositorio tiene demasiados archivos. Usa otro nuevo.', parado: 'Parado. En GitHub no ha cambiado nada.' };
-function drvFallo(e, otra) { console.log('github', e && e.c, e && e.message); const aj = ['llave', 'permiso', 'repo', 'publico'].includes(e && e.c); drvVe('GitHub', `<p class="err">${DMSG[e && e.c] || 'No se ha podido completar: ' + drvEsc(e && e.message || 'error')}</p>${pages.length ? '<p>El documento sigue en este dispositivo.</p>' : ''}<button class="go" data-r>${aj ? 'Revisar ajustes' : 'Reintentar'}</button><button data-c>Cerrar</button>`); drvBot('[data-r]', aj ? () => drvAjustes(otra) : otra); drvBot('[data-c]', drvCierra); }
-async function drvTrabaja(tit, f) { let wl = null; drvOcupa = true; drvEstado(); drvAb = new AbortController(); drvVe(tit, '<p id="drvP" role="status">Conectando…</p><progress id="drvB" max="1" value="0"></progress><button data-p>Parar</button>'); drvBot('[data-p]', () => { if (drvAb) drvAb.abort(); }); try { wl = navigator.wakeLock && await navigator.wakeLock.request('screen'); } catch (e) {}
-  try { return await f((a, b, t) => { const p = $('#drvP'), q = $('#drvB'); if (p) p.textContent = t; if (q) q.value = a / b; }); } finally { drvOcupa = false; drvAb = null; if (wl) wl.release().catch(() => {}); drvEstado(); } }
-const drvListoP = () => gh.repo && gh.llave;
-async function drvPideGuardar(forma) {
-  if (!pages.length || pending()) return void toast('Espera a que terminen de procesarse'); if (!drvListoP()) return drvAjustes(() => drvPideGuardar()); if (document.activeElement) document.activeElement.blur();
-  try { const al = forma ? false : drvAlDia(), n = await drvTrabaja('Guardar en GitHub', a => drvGuarda(a, forma)); drvDlg.close(); toast((al ? 'Ya estaba guardado: ' : 'Guardado en GitHub: ') + n + (n === 1 ? ' página' : ' páginas')); }
-  catch (e) { if (e.c === 'conflicto') { drvVe('Hay otra versión en GitHub', '<p>Este documento se ha guardado desde otro dispositivo después de abrirlo aquí. ¿Qué hago con lo que tienes ahora?</p><button class="go" data-1>Guardarlo como copia</button><button data-2>Sustituir la versión de GitHub</button><button data-c>Cancelar</button>'); drvBot('[data-1]', () => drvPideGuardar('copia')); drvBot('[data-2]', () => drvPideGuardar('sustituye')); drvBot('[data-c]', drvCierra); return; } drvFallo(e, () => drvPideGuardar(forma)); }
+async function bibExporta() {
+  const f = await pdfListo(); if (!f) return; const base = f.name.replace(/\.pdf$/, ''), L = [], idx = [], z = Math.max(2, String(pages.length).length);
+  try { const b = await bibTrabaja('Preparando la copia…', async av => {
+      pages.forEach((p, i) => { const nn = String(i + 1).padStart(z, '0'), ext = ((p.file.name || '').match(/\.([a-z0-9]{2,5})$/i) || [, (p.file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')])[1].toLowerCase(), hecha = p.status === 'done' && p.blob, foto = 'originales/' + nn + '.' + ext, pag = hecha ? 'retocadas/' + nn + (p.blob.type === 'image/png' ? '.png' : '.jpg') : null; L.push([base + '/' + foto, p.file]); if (pag) L.push([base + '/' + pag, p.blob]);
+        const { shape, rot, skew, mode, amt, lines, warn, cal, fx, name } = p; idx.push({ foto, tf: p.file.type, nf: p.file.name || '', ...(pag ? { pag, tp: p.blob.type, w: p.w, h: p.h, mono: !!p.bits } : {}), aj: { shape, rot, skew, mode, amt, lines, warn, cal, fx, name } }); });
+      L.push([base + '/' + f.name, f.blob], [base + '/documento.json', new Blob([JSON.stringify({ app: 'escaner', v: 1, nombre: $('#docN').value.trim(), guardado: Date.now(), paginas: idx })], { type: 'application/json' })]); return zipHaz(L, (a, n) => av(a, n, 'Reuniendo fotos y páginas…')); }); bibDlg.close(); await saveFile(base + '.zip', b); } catch (e) { bibFallo(e); }
 }
-async function drvPideAbrir() {
-  if (!drvListoP()) return drvAjustes(drvPideAbrir);
-  try { const l = await drvTrabaja('Abrir de GitHub', a => { a(0, 1, 'Buscando documentos…'); return drvLista(); }), mb = gh.kb / 1024, oc = mb < 1 ? '' : `Ocupa ${mb < 1000 ? Math.round(mb) + ' MB' : (mb / 1024).toFixed(1).replace('.', ',') + ' GB'}${mb > 800 ? '. GitHub recomienda no pasar de 1 GB: conviene empezar un repositorio nuevo' : ' de 1 GB recomendado'}.`;
-    drvVe('Abrir de GitHub', `<p>${drvEsc(gh.repo)}. ${oc}</p>${l.length ? `<div class="lista">${l.map((c, i) => `<button data-i="${i}">${drvEsc(c.car)}<small>${c.n} ${c.n === 1 ? 'página' : 'páginas'}${c.t ? ' · ' + drvFecha(c.t) : ''}</small></button>`).join('')}</div>` : '<p>Todavía no hay documentos guardados.</p>'}<button data-c>Cerrar</button>`); drvBot('[data-c]', drvCierra);
-    drvC.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const c = l[+b.dataset.i]; if (pages.length && !drvAlDia()) { drvVe('Vas a cerrar el documento actual', `<p>Lo que tienes abierto no está guardado en GitHub. Si abres «${drvEsc(c.car)}», se pierde de este dispositivo.</p><button class="go" data-g>Guardarlo antes en GitHub</button><button data-s>Abrir sin guardar</button><button data-c>Cancelar</button>`); drvBot('[data-g]', () => drvPideGuardar()); drvBot('[data-s]', () => drvBajar(c)); drvBot('[data-c]', drvCierra); } else drvBajar(c); });
-  } catch (e) { if (e.c === 'parado') return drvDlg.close(); drvFallo(e, drvPideAbrir); }
+async function bibImporta(f, ok) {
+  if (!bdOk && pages.length && !ok) { bibVe('Vas a cerrar el documento abierto', '<p>Este navegador no lo conserva. Si no has guardado una copia, se pierde.</p><button data-s>Abrir de todos modos</button><button data-c>Cancelar</button>'); bibBot('[data-s]', () => bibImporta(f, true)); bibBot('[data-c]', bibCierra); return; }
+  try { let N = 0; await bibTrabaja('Abriendo la copia…', av => bdCambia(async () => {
+      const Z = await zipLee(f), jn = [...Z.keys()].filter(k => /(^|\/)documento\.json$/.test(k)).sort((a, b) => a.length - b.length)[0]; if (!jn) throw bErr('nozip'); const base = jn.slice(0, -14); let j; try { j = JSON.parse(await (await Z.get(jn)()).text()); } catch (e) { throw bErr('roto'); } if (j.app !== 'escaner' || !Array.isArray(j.paginas) || !j.paginas.length) throw bErr('nozip'); if (j.v > 1) throw bErr('nueva');
+      const pags = []; N = j.paginas.length; for (let i = 0; i < N; i++) { const g = j.paginas[i], tr = (k, t) => { const q = Z.get(base + k); if (!q) throw bErr('roto'); return q(t); }; av(i, N, `Página ${i + 1} de ${N}…`); const p = { ...g.aj, id: ++pid, file: new File([await tr(g.foto, g.tf || 'image/jpeg')], g.nf || 'original', { type: g.tf || 'image/jpeg' }), status: 'error' }; pags.push(p); if (!g.pag) continue;
+        try { const b = await tr(g.pag, g.tp), m = await createImageBitmap(b), k = mk(m.width, m.height), x = k.getContext('2d', { willReadFrequently: g.mono }); x.drawImage(m, 0, 0); m.close(); setResult(p, b, await thumbOf(k), k.width, k.height); p.bits = g.mono ? await bitsOf(x.getImageData(0, 0, k.width, k.height)) : null; p.status = 'done'; } catch (e) { p.status = 'queued'; } } // si la retocada está dañada, se rehace con la original y los mismos ajustes
+      return { pags, nombre: j.nombre || '' }; })); bibDlg.close(); toast(N === 1 ? 'Copia abierta: 1 página' : 'Copia abierta: ' + N + ' páginas'); } catch (e) { bibFallo(e); }
 }
-async function drvBajar(c) { try { const n = await drvTrabaja('Abrir de GitHub', a => drvAbre(c, a)); drvDlg.close(); toast(n === 1 ? 'Abierto: 1 página' : 'Abierto: ' + n + ' páginas'); } catch (e) { if (e.c === 'parado') return drvDlg.close(); drvFallo(e, () => drvBajar(c)); } }
-function drvAjustes(luego) {
-  drvVe('Conectar con GitHub', `<label>Repositorio privado<input id="drvF" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="usuario/repositorio" value="${drvEsc(gh.repo)}"></label>
-  <a class="btn" id="drv1" target="_blank" rel="noopener">1. Crear el repositorio</a><a class="btn" id="drv2" target="_blank" rel="noopener">2. Crear la llave</a>
-  <p>En la llave, marca «Only select repositories» y elige ese repositorio. Al final copia la llave: solo se ve una vez.</p>
-  <label>3. Pega aquí la llave<input id="drvI" type="password" autocomplete="off" placeholder="${gh.llave ? 'Ya hay una guardada' : 'github_pat_…'}"></label>
-  <button class="go" data-ok>Comprobar y conectar</button>${gh.llave ? '<button data-q>Olvidar la llave en este dispositivo</button>' : ''}<button data-c>Cancelar</button>`);
-  const repo = () => $('#drvF').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$|\/+$/g, ''), une = () => { const [u, n] = (repo() + '/').split('/'); $('#drv1').href = 'https://github.com/new?' + new URLSearchParams({ ...(u ? { owner: u } : {}), name: n || 'escaner-documentos', visibility: 'private', description: 'Documentos del escáner' }); $('#drv2').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: ('Escáner ' + (n || '')).slice(0, 40).trim(), description: 'Guardar y abrir documentos del escáner', ...(u ? { target_name: u } : {}), expires_in: '366', contents: 'write' }); }; une(); $('#drvF').oninput = une;
-  drvBot('[data-ok]', async () => { const r = repo(), k = $('#drvI').value.trim(); if (!/^[\w.-]+\/[\w.-]+$/.test(r)) return void toast('Escribe el repositorio así: usuario/nombre'); if (!k && !gh.llave) return void toast('Falta pegar la llave'); if (k && !/^(github_pat_|gh[a-z]_)\w+$/.test(k)) return void toast('Eso no parece una llave de GitHub: empieza por github_pat_'); const antes = { ...gh }; gh.repo = r; if (k) gh.llave = k;
-    try { await drvTrabaja('Conectar con GitHub', async a => { a(0, 1, 'Comprobando…'); await gRepo(); }); ghPon(); drvEstado(); if (luego) luego(); else { drvDlg.close(); toast('Conectado con ' + r); } } catch (e) { Object.assign(gh, antes); if (e.c === 'parado') return drvAjustes(luego); console.log('github', e.c); drvAjustes(luego); $('#drvF').value = r; $('#drvF').oninput(); drvC.insertAdjacentHTML('afterbegin', `<p class="err" role="alert">${DMSG[e.c] || drvEsc(e.message)}</p>`); } });
-  drvBot('[data-c]', drvCierra); drvBot('[data-q]', () => { gh.llave = ''; ghPon(); drvCierra(); toast('Llave olvidada en este dispositivo'); });
-}
-document.addEventListener('click', e => { const b = e.target.closest('[data-drv]'); if (!b || b.disabled || drvOcupa) return; ({ guarda: () => drvPideGuardar(), abre: drvPideAbrir, ajustes: () => drvAjustes() })[b.dataset.drv](); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-bib]'); if (b && !b.disabled) ({ lista: bibLista, copia: bibExporta })[b.dataset.bib](); });
 bdCola = recupera(); syncSet(); updCount();
 
 // ---------- instalar como app (solo desde la web; no en claude.ai ni abriendo el archivo) ----------
