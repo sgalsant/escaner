@@ -707,7 +707,10 @@ function paperLight(d, W, H, pD) {
       for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let v = z0; for (let z = Math.max(0, y - R); z <= Math.min(bh - 1, y + R); z++) v = f(v, t[z * bw + x]); o[y * bw + x] = v; } return o; };
     const hiP = mm(Float32Array.from(Lm, (v, i) => st[i] ? v : -1), 6, Math.max), loP = mm(Float32Array.from(Lm, (v, i) => st[i] ? v : 1e9), 6, Math.min), cl = m.map(a => mm(mm(a, 2, Math.max), 2, Math.min)), pen = [];
     for (let i = 0; i < nb; i++) if (hiP[i] > 0 && loP[i] < 1e8 && hiP[i] > loP[i] * 1.35 && (cl[0][i] + cl[1][i] + cl[2][i]) / 3 > loP[i] * .8) pen.push(i);
-    for (const i of pen) { st[i] = 1; soft[i] = 0; for (let k = 0; k < 3; k++) m[k][i] = cl[k][i]; } }
+    for (const i of pen) { st[i] = 1; soft[i] = 0; for (let k = 0; k < 3; k++) m[k][i] = cl[k][i]; }
+    // hendidura estrecha (menos de unos 7 mm) más oscura que el papel que la rodea: es tinta, y el fondo se toma de alrededor. Un pliegue es neutro y suave: se le pide más
+    const pn = new Uint8Array(nb); for (const i of pen) pn[i] = 1; const c5 = m.map(a => mm(mm(a, 6, Math.max), 6, Math.min));
+    for (let i = 0; i < nb; i++) { if (!st[i] || soft[i] || pn[i]) continue; const a = c5[0][i] / Math.max(1, m[0][i]), b = c5[1][i] / Math.max(1, m[1][i]), c = c5[2][i] / Math.max(1, m[2][i]), hd = a * .299 + b * .587 + c * .114; if (hd > (Math.max(a, b, c) / Math.min(a, b, c) > 1.035 ? 1.045 : 1.1)) soft[i] = 1; } }
   // relleno suave de lo que no es papel (pirámide)
   const ch = m.map(a => { const w = new Float32Array(nb), v = new Float32Array(nb); for (let i = 0; i < nb; i++) if (st[i] && !soft[i]) { w[i] = 1; v[i] = a[i]; }
     const lv = [{ v, w, W: bw, H: bh }];
@@ -791,12 +794,25 @@ function paleLines(G, W, H) {
   for (const l of found) if (l.path.length > min) l.path.forEach((yy, q) => { mask[yy * l.sb + (l.a + q) * l.sa] = 1; });
   return { mask, w, h, ruled };
 }
+// Tinta tenue: c = cuánto destaca la tinta media de cada zona; r = 0 a 1, si es un trazo flojo de verdad. Cuenta un trazo ancho y tenue; no, las líneas finas ni la pauta de un cuaderno
+function tintaTenue(P) {
+  if (P.tenue) return P.tenue; const { W, H, G, mask, B2, gw, gh, av } = P, cm = new Float32Array(gw * gh), nn = new Float32Array(gw * gh); let pau = null, fl = 0;
+  for (let y = 0; y < H; y += 2) { const b = (y / B2 | 0) * gw; for (let x = 0; x < W; x += 2) { const j = b + (x / B2 | 0), i = y * W + x; cm[j] += mask[i] ? 250 : G[i]; nn[j]++; } }
+  for (let j = 0; j < cm.length; j++) { cm[j] /= nn[j] || 1; const c = 250 - cm[j]; if (c > 12 && c < 60) fl++; }
+  if (fl > cm.length * .13) { const pl = P.pale || (P.pale = paleLines(G, W, H)); if (pl.ruled) { pau = pl; cm.fill(0); nn.fill(0);
+    for (let y = 0; y < H; y += 2) { const b = (y / B2 | 0) * gw, py = Math.min(pl.h - 1, y >> 1); for (let x = 0; x < W; x += 2) { const j = b + (x / B2 | 0), i = y * W + x, px = Math.min(pl.w - 1, x >> 1); let li = false; for (let v = Math.max(0, py - 2); v <= Math.min(pl.h - 1, py + 2) && !li; v++) for (let u = Math.max(0, px - 2); u <= Math.min(pl.w - 1, px + 2); u++) if (pl.mask[v * pl.w + u]) { li = true; break; } cm[j] += mask[i] || li ? 250 : G[i]; nn[j]++; } }
+    for (let j = 0; j < cm.length; j++) cm[j] /= nn[j] || 1; } }
+  const c = new Float32Array(gw * gh), r = new Float32Array(gw * gh);
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let v = 250; for (let q = Math.max(0, y - 2); q <= Math.min(gh - 1, y + 2); q++) for (let z = Math.max(0, x - 2); z <= Math.min(gw - 1, x + 2); z++) v = Math.min(v, cm[q * gw + z]); const j = y * gw + x; c[j] = 250 - v; r[j] = Math.max(0, Math.min(1, (c[j] - 20) / 12)) * Math.max(0, Math.min(1, (av[j] - 178) / 26)); }
+  return P.tenue = { c, r, pau };
+}
 function renderImage(P, mode, a) {
   const { W, H, n, G, S, mask } = P, img = new ImageData(W, H), o = img.data, N = W * H;
   if (mode === 'copy') { // blanco y negro: el fondo ya es parejo, así que basta un corte sobre la imagen nítida
     const { B2, gw, gh, lo, up, av } = P, T = 206 + (a - 55) * .9, tl = new Float32Array(gw * gh);
     for (let j = 0; j < tl.length; j++) tl[j] = lo[j] > 212 ? T : Math.max(T, Math.min(224 + (a - 55) * .4, lo[j] + .68 * (250 - lo[j])));
     for (let j = 0; j < tl.length; j++) { const c = up[j] - lo[j], dk = Math.max(0, Math.min(1, (170 - av[j]) / 50)); if (dk && c > 60) tl[j] = tl[j] * (1 - dk) + Math.max(150, lo[j] + .42 * c) * dk; } // letra clara sobre caja oscura
+    { const tn = tintaTenue(P); for (let j = 0; j < tl.length; j++) if (tn.r[j] > .3 && tn.c[j] < 75) tl[j] = Math.max(tl[j], Math.min(236, 250 - tn.c[j] * .5) + (a - 55) * .1); }
     for (let i = 0, p = 0; i < N; i++, p += 4) { const T = tl[((i / W | 0) / B2 | 0) * gw + ((i % W) / B2 | 0)], g = S[i], v = mask[i] ? 255 : g <= T - 8 ? 0 : g >= T + 8 ? 255 : (g - T + 8) * 15.9; o[p] = o[p + 1] = o[p + 2] = v; o[p + 3] = 255; }
     halftone(o, P);
     const pl = P.pale || (P.pale = paleLines(G, W, H)), set = (x, y, v, lim) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = y * W + x; if (mask[i] || S[i] < lim) return; o[i * 4] = o[i * 4 + 1] = o[i * 4 + 2] = v; };
@@ -807,15 +823,17 @@ function renderImage(P, mode, a) {
   const bp = a * (mode === 'color' ? .55 : .9), wp = 234, pw = mode === 'color' ? 1.35 : 1.5, tone = new Uint8ClampedArray(256);
   for (let v = 0; v < 256; v++) tone[v] = (Math.max(0, v - bp) / (wp - bp)) ** pw * 255;
   const cl = v => v < 0 ? 0 : v > 255 ? 255 : v | 0;
-  const { B2, gw, gh, lo } = P, km = new Float32Array(gw * gh), tope = 1 + 1.5 * Math.min(1.4, a / 55) * (mode === 'color' ? 1 : 0); // solo en Color. lo: la tinta más oscura de cada zona. Solo trazos sobre papel: ni barras y cajas de color, ni la pauta de un cuaderno
+  let pau = null;
+  const { B2, gw, gh, lo, av } = P, km = new Float32Array(gw * gh), tope = 1 + 1.5 * Math.min(1.4, a / 55) * (mode === 'color' ? 1 : 0); // solo en Color. lo: la tinta más oscura de cada zona. Solo trazos sobre papel: ni barras y cajas de color, ni la pauta de un cuaderno
   for (let j = 0; j < km.length; j++) { const c = 250 - lo[j], real = Math.max(0, Math.min(1, (c - 55) / 30)) * Math.max(0, Math.min(1, (P.av[j] - 178) / 26)); km[j] = 1 + (Math.max(1, Math.min(tope, 215 / Math.max(1, c))) - 1) * real; }
+  const tn = tintaTenue(P); pau = tn.pau; { const tp = 1 + (mode === 'color' ? 1.5 : 1.1) * Math.min(1.4, a / 55), k2 = new Float32Array(gw * gh); for (let j = 0; j < k2.length; j++) k2[j] = 1 + (Math.max(1, Math.min(tp, 150 / Math.max(1, tn.c[j]))) - 1) * tn.r[j]; const s2 = boxBlur(k2, gw, gh, 1); for (let j = 0; j < km.length; j++) km[j] = Math.max(km[j], s2[j]); }
   const xa = new Int32Array(W), xf = new Float32Array(W); for (let x = 0; x < W; x++) { const g = Math.min(gw - 1, Math.max(0, (x + .5) / B2 - .5)); xa[x] = g; xf[x] = g - xa[x]; } const fila = new Float32Array(gw + 1);
   for (let i = 0, p = 0; i < N; i++, p += 4) {
     const x = i % W; if (!x) { const g = Math.min(gh - 1, Math.max(0, ((i / W) + .5) / B2 - .5)), y0 = g | 0, y1 = Math.min(gh - 1, y0 + 1), f = g - y0; for (let q = 0; q < gw; q++) fila[q] = km[y0 * gw + q] * (1 - f) + km[y1 * gw + q] * f; fila[gw] = fila[gw - 1]; }
     o[p + 3] = 255; if (mask[i]) { o[p] = o[p + 1] = o[p + 2] = 255; continue; }
-    let v = S[i]; const pw_ = G[i]; if (pw_ > 224 && v < pw_) { const w = Math.min(1, (pw_ - 224) / 14); v += (pw_ - v) * w; } // lo que en la foto ya es papel, el enfoque no lo ensucia
-    const k = fila[xa[x]] * (1 - xf[x]) + fila[xa[x] + 1] * xf[x]; if (k > 1.02) { const d = 250 - v; if (d > 10) { const r = n[i * 4], g = n[i * 4 + 1], b = n[i * 4 + 2], cr = Math.max(r, g, b) - Math.min(r, g, b); v = 250 - d * (1 + (k - 1) * Math.min(1, (d - 10) / 26) * Math.max(0, Math.min(1, (95 - cr) / 45))); } } // los colores vivos no se oscurecen
-    if (mode === 'color') { const s = v, g = G[i], q0 = n[i * 4], q1 = n[i * 4 + 1], q2 = n[i * 4 + 2], cr = Math.max(q0, q1, q2) - Math.min(q0, q1, q2), sat = 1.35 * Math.max(0, Math.min(1, (cr - 9) / 20)); o[p] = tone[cl(s + (n[i * 4] - g) * sat)]; o[p + 1] = tone[cl(s + (n[i * 4 + 1] - g) * sat)]; o[p + 2] = tone[cl(s + (n[i * 4 + 2] - g) * sat)]; }
+    let k = fila[xa[x]] * (1 - xf[x]) + fila[xa[x] + 1] * xf[x], v = S[i]; const pw_ = G[i]; { const p0 = k > 1.5 ? 236 : 224; if (pw_ > p0 && v < pw_) v += (pw_ - v) * Math.min(1, (pw_ - p0) / 12); } let kc = 1; if (pau) { const Y = (i / W | 0) >> 1, X = x >> 1, pw = pau.w, ph = pau.h, pm = pau.mask; let li = 0; for (let u = -2; u < 3 && !li; u++) li = (X + u >= 0 && X + u < pw && Y < ph ? pm[Y * pw + X + u] : 0) || (Y + u >= 0 && Y + u < ph && X < pw ? pm[(Y + u) * pw + X] : 0); if (li) k = 1; } // lo que en la foto ya es papel, el enfoque no lo ensucia
+    if (k > 1.02) { const d = 250 - v; if (d > 10) { const r = n[i * 4], g = n[i * 4 + 1], b = n[i * 4 + 2], cr = Math.max(r, g, b) - Math.min(r, g, b); kc = 1 + (k - 1) * Math.min(1, (d - 10) / 26) * Math.max(0, Math.min(1, (135 - cr) / 50)); v = 250 - d * kc; } } // los colores vivos no se oscurecen
+    if (mode === 'color') { const s = v, g = G[i], q0 = n[i * 4], q1 = n[i * 4 + 1], q2 = n[i * 4 + 2], cr = Math.max(q0, q1, q2) - Math.min(q0, q1, q2), sat = 1.35 * Math.min(1.9, kc) * Math.max(0, Math.min(1, (cr - 9) / 20)); o[p] = tone[cl(s + (n[i * 4] - g) * sat)]; o[p + 1] = tone[cl(s + (n[i * 4 + 1] - g) * sat)]; o[p + 2] = tone[cl(s + (n[i * 4 + 2] - g) * sat)]; }
     else o[p] = o[p + 1] = o[p + 2] = tone[cl(v)];
   }
   return img;
