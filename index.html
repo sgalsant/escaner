@@ -151,7 +151,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .bcam{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;gap:8px;padding:10px 12px;background:var(--glass);position:relative}.bcam button{min-height:50px}#camLuz{position:absolute;right:12px;top:-58px}
 #camSh{width:76px;height:76px;min-height:76px;border-radius:50%;padding:0;background:none;border:4px solid #fff}#camSh i{width:58px;height:58px;border-radius:50%;background:#fff}#camSh:active i{transform:scale(.9)}#camSh:disabled{opacity:.5}
 .drv{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin:0 0 14px}.drv button{padding:0 10px}.drv p{grid-column:1/-1;margin:0!important;color:var(--mute)}
-#drv .cuerpo{display:grid;gap:10px;padding:0 6px}#drv .cuerpo p{padding:0;margin:0;line-height:1.4}#drv .cuerpo p.err{color:var(--acc2);font-weight:600}#drv .cuerpo button,#drv .cuerpo a.btn{justify-content:center;border:1px solid var(--line);width:100%}#drv .cuerpo .go{border-color:transparent}#drv .cuerpo a{color:var(--acc2);padding:0}#drv .cuerpo input{width:100%;min-height:48px;font:inherit;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}#drv .cuerpo label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+#drv .cuerpo{display:grid;gap:10px;padding:0 6px}#drv .cuerpo p{padding:0;margin:0;line-height:1.4}#drv .cuerpo p.err{color:var(--acc2);font-weight:600}#drv .cuerpo button,#drv .cuerpo a.btn{justify-content:center;border:1px solid var(--line);width:100%}#drv .cuerpo .go{border-color:transparent}#drv .cuerpo a.btn{color:var(--ink);text-decoration:none}#drv .cuerpo input{width:100%;min-height:48px;font:inherit;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}#drv .cuerpo label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 #drv .lista{display:grid;gap:6px;max-height:52vh;overflow:auto}#drv .cuerpo .lista button{justify-content:flex-start;text-align:left;display:grid;gap:2px;padding:10px 12px;font-weight:600}#drv .lista small{font-weight:400;font-size:13px;color:var(--mute)}#drv progress{width:100%;height:10px;accent-color:var(--acc)}
 .mpx{position:absolute;left:12px;bottom:10px;background:rgba(20,21,24,.7);color:#fff;font-size:13px;padding:5px 10px;border-radius:99px}.mpx:empty{display:none}.cont{grid-column:1/-1}.bcam .tog{background:#2c2f35;border-color:#4a4e56;color:#fff}.bcam .tog[aria-pressed=true]{background:#3fd07a;border-color:#3fd07a;color:#0b2413}#toast.ac{white-space:nowrap}
 #toast.ac{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 6px 6px 18px}#toast button{background:none;border:0;color:inherit;text-decoration:underline;min-height:44px;padding:0 12px}
@@ -189,7 +189,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(520p
         <label class="btn">Elegir varias<input class="vh" type="file" accept="image/*" multiple data-pick></label>
         <button class="btn cont" data-cam><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>Varias hojas seguidas</button>
       </div>
-      <button class="btn" data-drv="abre" style="width:100%;margin-top:10px">Abrir de Google Drive</button>
+      <button class="btn" data-drv="abre" style="width:100%;margin-top:10px">Abrir de GitHub</button>
       <label class="chk" style="justify-content:center;margin-top:10px"><input type="checkbox" class="rev">Ajustar a mano cada foto</label>
       <p class="tips">Mejor resultado: el documento sobre una mesa oscura, buena luz y sin flash.</p>
       <div class="inst" id="inst" hidden>
@@ -260,7 +260,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(520p
     <div class="doc">
       <div class="dhead"><h2><input id="docN" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="Nombre del documento" placeholder="Ponle un nombre"></h2><button id="bNew">Nuevo</button></div>
       <p id="docInfo"></p>
-      <div class="drv" id="drvFila"><button data-drv="guarda" id="drvG">Guardar en Drive</button><button data-drv="abre">Abrir</button><p id="drvE" role="status"></p></div>
+      <div class="drv" id="drvFila"><button data-drv="guarda" id="drvG">Guardar en GitHub</button><button data-drv="abre">Abrir</button><p id="drvE" role="status"></p></div>
       <details class="set" id="setBox">
         <summary id="setSum">Ajustes</summary>
         <div class="lbl">Filtro para las fotos nuevas</div>
@@ -273,7 +273,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(520p
         </div>
         <label class="chk"><input type="checkbox" class="rev">Ajustar a mano cada foto</label>
         <label class="chk"><input type="checkbox" id="chkA4">Ajustar los folios a la proporción A4</label>
-        <div class="sr"><button data-drv="ajustes">Cuenta y carpeta de Google Drive</button></div>
+        <div class="sr"><button data-drv="ajustes">Repositorio y llave de GitHub</button></div>
         <p class="mli" id="mlInfo"></p>
         <div class="sr"><button id="bAll">Aplicar el filtro a todas las páginas</button></div>
       </details>
@@ -1091,7 +1091,7 @@ self.onmessage = async e => { const { id, ...job } = e.data; const r = await pro
 {
 const $ = s => document.querySelector(s);
 const st = { src: null, sd: null, c: null, e: null, base: null, warped: null, P: null, rot: 0, lines: true, mode: 'copy', amt: 55, drag: -1, file: null, editId: null };
-let D = null; // documento de Drive: { cta, carpeta, orig, ret, json, pdf, rev, sello, pag: { idPágina: { f, fh, s, sh, nf, ns } }, sobra: [] }
+let D = null; // documento de GitHub: { repo, id, ruta, js: huella de documento.json, t, sello, sub: huellas ya subidas }
 let pages = [], pid = Date.now(); // el número de página no se repite entre pestañas
 // ---------- el documento se conserva en este dispositivo (IndexedDB): fotos, resultado y orden ----------
 let bd = null, bdOk = false, bdAviso = false, bdPend = false, bdCola = Promise.resolve(); const bdIds = new Set();
@@ -1102,7 +1102,7 @@ async function recupera() {
     const q = indexedDB.open('escaner-doc', 1); q.onupgradeneeded = () => { for (const n of ['paginas', 'fotos', 'estado']) q.result.createObjectStore(n); };
     bd = await bdReq(q); bd.onversionchange = () => bd.close(); bdOk = true;
     const t = bd.transaction(['paginas', 'fotos', 'estado']), [ks, ps, orden] = await Promise.all([bdReq(t.objectStore('paginas').getAllKeys()), bdReq(t.objectStore('paginas').getAll()), bdReq(t.objectStore('estado').get('orden'))]);
-    if (!ks.length) return; const dn = await bdReq(bd.transaction('estado').objectStore('estado').get('nombre')); if (dn && !$('#docN').value) $('#docN').value = dn; try { D = await bdReq(bd.transaction('estado').objectStore('estado').get('drive')) || null; } catch (e) {} const pos = new Map((orden || []).map((k, i) => [k, i])), l = ks.map((k, i) => ({ k, d: ps[i] })).sort((a, b) => (pos.get(a.k) ?? 1e9) - (pos.get(b.k) ?? 1e9) || a.k - b.k), out = [];
+    if (!ks.length) return; const dn = await bdReq(bd.transaction('estado').objectStore('estado').get('nombre')); if (dn && !$('#docN').value) $('#docN').value = dn; try { D = await bdReq(bd.transaction('estado').objectStore('estado').get('github')) || null; } catch (e) {} const pos = new Map((orden || []).map((k, i) => [k, i])), l = ks.map((k, i) => ({ k, d: ps[i] })).sort((a, b) => (pos.get(a.k) ?? 1e9) - (pos.get(b.k) ?? 1e9) || a.k - b.k), out = [];
     for (const { k, d } of l) { const f = await bdReq(bd.transaction('fotos').objectStore('fotos').get(k)); if (!f) continue; bdIds.add(k);
       const p = { ...d.p, id: k, file: f }; if (d.blob) { setResult(p, d.blob, d.thumb, d.w, d.h); p.bits = d.bits || null; p.status = 'done'; p.rev = p.revG = 1; } else { p.revG = 'q'; const n = (d.n || 0) + 1; bd.transaction('paginas', 'readwrite').objectStore('paginas').put({ ...d, n }, k); if (n > 2) p.status = 'error'; else { p.status = 'queued'; queue.push(p); } } out.push(p); }
     if (!out.length) return; pages = out.concat(pages); updCount(); if (queue.length) pump();
@@ -1117,7 +1117,7 @@ async function bdSync() {
   try {
     const now = new Set(pages.map(p => p.id)), t0 = bd.transaction(['paginas', 'fotos', 'estado'], 'readwrite'); // primero lo que libera espacio
     for (const k of bdIds) if (!now.has(k)) { t0.objectStore('paginas').delete(k); t0.objectStore('fotos').delete(k); bdIds.delete(k); }
-    t0.objectStore('estado').put(pages.map(p => p.id), 'orden'); t0.objectStore('estado').put($('#docN').value, 'nombre'); t0.objectStore('estado').put(D, 'drive'); await bdFin(t0);
+    t0.objectStore('estado').put(pages.map(p => p.id), 'orden'); t0.objectStore('estado').put($('#docN').value, 'nombre'); t0.objectStore('estado').put(D, 'github'); await bdFin(t0);
     for (const p of pages.slice()) { const done = p.status === 'done' && p.blob, v = done ? p.rev : 'q'; if (p.revG === v) continue; if (!done && bdIds.has(p.id) && !p.nf) continue; // mientras se vuelve a procesar, vale lo guardado
       const t = bd.transaction(['paginas', 'fotos'], 'readwrite'), { shape, rot, skew, mode, amt, lines, warn, cal, fx, name } = p; if (!bdIds.has(p.id) || p.nf) { t.objectStore('fotos').put(p.file, p.id); p.nf = false; }
       t.objectStore('paginas').put({ p: { shape, rot, skew, mode, amt, lines, warn, cal, fx, name }, ...(done ? { blob: p.blob, thumb: p.thumb, bits: p.bits || null, w: p.w, h: p.h } : {}) }, p.id); await bdFin(t); p.revG = v; bdIds.add(p.id); if (!pages.includes(p)) guarda(); }
@@ -1806,96 +1806,83 @@ async function lanzaSh() { try { await navigator.share({ files: [shF], title: sh
 $('#bShare').onclick = async () => { const f = await pdfListo(); if (!f) return; shF = new File([f.blob], f.name, { type: 'application/pdf' }); if (puedeSh(shF)) return void lanzaSh(); hojaSh.dataset.m = 'mano'; hojaSh.showModal(); };
 $('#shYa').onclick = lanzaSh; $('#shPdf').onclick = () => saveFile(shF.name, shF);
 hojaSh.onclick = e => { if (e.target === hojaSh || e.target.closest('[data-x]')) hojaSh.close(); };
-// ---------- Google Drive ----------
-// Permiso drive.file: la app solo ve lo que ha creado ella. La llave de acceso dura una hora y vive en memoria: no se guarda.
-// En Drive: carpeta elegida / documento / Originales, Retocadas, PDF y documento.json (orden y ajustes)
-const DRV_ID = ''; // identificador de la app en Google; no es secreto. También se puede escribir en Ajustes
-const drvDlg = $('#drv'), drvC = $('#drvC'), API = 'https://www.googleapis.com/drive/v3/files', SUBE = 'https://www.googleapis.com/upload/drive/v3/files', CARP = 'application/vnd.google-apps.folder';
-cfg.drv = Object.assign({ id: '', carpeta: 'Escáner', cta: '' }, cfg.drv);
-let drvTok = null, drvCli = null, drvGis = null, drvOcupa = false;
-const drvId = () => cfg.drv.id || DRV_ID, dErr = (c, m) => Object.assign(new Error(m || c), { c });
-const drvLimpia = s => String(s || '').replace(/[\\/\x00-\x1f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60), drvQ = s => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-// la entrada de Google se carga antes de pulsar: la ventana solo puede abrirse como respuesta directa al toque
-function drvCarga() { if (!drvGis) { drvGis = new Promise((s, n) => { const t = document.createElement('script'); t.src = 'https://accounts.google.com/gsi/client'; t.async = true; t.onload = () => window.google && google.accounts && google.accounts.oauth2 ? s() : n(dErr('gis')); t.onerror = () => n(dErr('gis')); document.head.append(t); }); drvGis.catch(() => { drvGis = null; }); } return drvGis; }
-if (drvId()) drvCarga().catch(() => {});
-function drvEntra(elige) {
-  if (!elige && drvTok && drvTok.fin > Date.now() + 6e5) return Promise.resolve();
-  const pide = () => new Promise((s, n) => {
-    drvCli = google.accounts.oauth2.initTokenClient({ client_id: drvId(), scope: 'https://www.googleapis.com/auth/drive.file', ...(cfg.drv.cta && !elige ? { login_hint: cfg.drv.cta } : {}), callback: r => { if (!r || r.error || !r.access_token) return n(dErr(r && r.error === 'access_denied' ? 'negado' : 'entrada', r && r.error)); if (!google.accounts.oauth2.hasGrantedAllScopes(r, 'https://www.googleapis.com/auth/drive.file')) return n(dErr('negado')); drvTok = { t: r.access_token, fin: Date.now() + (+r.expires_in || 3600) * 1000 }; s(); }, error_callback: e => n(dErr(e && e.type === 'popup_failed_to_open' ? 'ventana' : 'cerrada')) });
-    drvCli.requestAccessToken({ prompt: elige ? 'select_account' : '' }); });
-  const sigue = async () => { const u = await dJ('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)'); cfg.drv.cta = u.user && u.user.emailAddress || ''; saveCfg(); };
-  return (window.google && google.accounts && google.accounts.oauth2 ? pide() : drvCarga().then(pide)).then(sigue);
-}
-// ---------- peticiones: reintenta los fallos pasajeros
-let drvAb = null; const espera = ms => new Promise(r => setTimeout(r, ms));
-async function dF(url, o = {}, libre = []) {
+// ---------- GitHub ----------
+// Un repositorio privado: documentos/<nombre>/originales, /retocadas y documento.json (orden y ajustes). Cada guardado es una sola confirmación: entra entero o no entra.
+// La llave (fine-grained token) solo debe servir para ese repositorio. Se guarda en este navegador y solo se envía a api.github.com
+const drvDlg = $('#drv'), drvC = $('#drvC'), RAIZ = 'documentos/', IND = RAIZ + 'indice.json', dErr = (c, m) => Object.assign(new Error(m || c), { c });
+const gh = { repo: /^[\w-]+\.github\.io$/.test(location.hostname) ? location.hostname.split('.')[0] + '/escaner-documentos' : '', llave: '' }; try { Object.assign(gh, JSON.parse(localStorage.getItem('escaner-github') || '{}')); } catch (e) {}
+const ghPon = () => { try { localStorage.setItem('escaner-github', JSON.stringify(gh)); } catch (e) {} };
+let drvOcupa = false, drvAb = null, drvAv = null; const espera = ms => new Promise(r => setTimeout(r, window.__rapido ? 5 : ms));
+const drvLimpia = s => String(s || '').normalize('NFC').replace(/[\\/:*?"<>|\x00-\x1f\x7f]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s.]+|[\s.]+$/g, '').slice(0, 60).trim();
+// peticiones: reintenta los fallos pasajeros y respeta las pausas que pida GitHub
+async function gF(ruta, o = {}, libre = []) {
   for (let i = 0; ; i++) {
     if (drvAb && drvAb.signal.aborted) throw dErr('parado'); let r = null;
-    try { r = await fetch(url, { ...o, signal: drvAb ? drvAb.signal : undefined, headers: { ...(o.headers || {}), Authorization: 'Bearer ' + drvTok.t } }); } catch (e) { if (drvAb && drvAb.signal.aborted) throw dErr('parado'); }
-    if (r && (r.ok || libre.includes(r.status))) return r;
-    let mot = ''; if (r) { try { const j = await r.json(); mot = j.error && (j.error.errors && j.error.errors[0] && j.error.errors[0].reason || j.error.status) || ''; } catch (e) {} }
-    if (r && r.status === 401) { drvTok = null; throw dErr('caduco'); } if (/storageQuota/i.test(mot)) throw dErr('lleno');
-    const pasa = !r || r.status === 429 || r.status >= 500 || /rateLimit/i.test(mot); if (!pasa) throw dErr(r.status === 404 ? 'falta' : 'http', r.status + ' ' + mot);
-    if (i >= 4) throw dErr(r ? 'google' : 'red'); await espera(window.__rapido ? 5 : 700 * 2 ** i + Math.random() * 400);
+    try { r = await fetch('https://api.github.com/repos/' + gh.repo + ruta, { cache: 'no-store', method: o.method || 'GET', body: o.body ? JSON.stringify(o.body) : undefined, signal: drvAb ? drvAb.signal : undefined, headers: { Accept: o.crudo ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', Authorization: 'Bearer ' + gh.llave, ...(o.body ? { 'Content-Type': 'application/json' } : {}) } }); } catch (e) { if (drvAb && drvAb.signal.aborted) throw dErr('parado'); }
+    if (r && (r.ok || libre.includes(r.status))) { if (!o.lee || !r.ok) return r; try { r.v = await r[o.lee](); return r; } catch (e) { r = null; if (drvAb && drvAb.signal.aborted) throw dErr('parado'); } } // un corte a medio archivo también se reintenta
+    let m = ''; if (r) try { m = (await r.json()).message || ''; } catch (e) {}
+    if (r && r.status === 401) throw dErr('llave');
+    const ra = r && +r.headers.get('retry-after'), re = r && r.headers.get('x-ratelimit-remaining') === '0' && +r.headers.get('x-ratelimit-reset') * 1000 - Date.now(), lento = r && (r.status === 429 || r.status === 403 && (ra || re || /rate limit/i.test(m)));
+    if (lento) { const s = Math.max(1, Math.ceil(ra || (re ? re / 1000 : 60))); if (s > 180 || i >= 6) throw dErr('limite'); if (drvAv) drvAv(`GitHub pide ir más despacio. Sigo solo en ${s} segundos…`); for (let k = 0; k < s; k++) { await espera(1000); if (drvAb && drvAb.signal.aborted) throw dErr('parado'); } continue; }
+    if (r && r.status === 403) throw dErr('permiso', m); if (r && r.status < 500) throw dErr(r.status === 404 ? 'falta' : r.status === 422 ? 'invalido' : 'http', r.status + ' ' + m);
+    if (i >= 4) throw dErr(r ? 'github' : 'red'); await espera(700 * 2 ** i + Math.random() * 400);
   }
 }
-const dJ = async (u, o, l) => (await dF(u, o, l)).json(), dJson = b => ({ headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
-// cada archivo nuevo lleva su número pedido de antemano: si se corta la respuesta y se repite el envío, no sale duplicado (409: ya estaba)
-let dIds = []; const dNum = async () => { if (!dIds.length) dIds = (await dJ(API + '/generateIds?count=40&space=drive')).ids; return dIds.pop(); };
-async function dCarpeta(name, padre, prop) { const id = await dNum(); await dF(API + '?fields=id', { method: 'POST', ...dJson({ id, name, mimeType: CARP, ...(padre ? { parents: [padre] } : {}), ...(prop ? { appProperties: prop } : {}) }) }, [409]); return id; }
-async function dSube(meta, blob, id) { // id: sustituye el contenido de un archivo que ya existe
-  const nuevo = !id, tipo = blob.type || 'application/octet-stream'; if (nuevo) { id = await dNum(); meta = { ...meta, id }; } const u = SUBE + (nuevo ? '' : '/' + id), method = nuevo ? 'POST' : 'PATCH';
-  if (blob.size < 4e6) { const l = 'escaner' + Math.random().toString(36).slice(2); await dF(u + '?uploadType=multipart&fields=id', { method, headers: { 'Content-Type': 'multipart/related; boundary=' + l }, body: new Blob(['--' + l + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--' + l + '\r\nContent-Type: ' + tipo + '\r\n\r\n', blob, '\r\n--' + l + '--']) }, nuevo ? [409] : []); return id; }
-  const r = await dF(u + '?uploadType=resumable&fields=id', { method, headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': tipo, 'X-Upload-Content-Length': String(blob.size) }, body: JSON.stringify(meta) }, nuevo ? [409] : []);
-  if (r.status !== 409) { const s = r.headers.get('Location'); if (!s) throw dErr('google'); await dF(s, { method: 'PUT', headers: { 'Content-Type': tipo }, body: blob }, nuevo ? [409] : []); } return id;
+const gJ = async (u, o) => (await gF(u, { ...o, lee: 'json' })).v;
+const gB64 = b => new Promise((s, n) => { const f = new FileReader(); f.onload = () => s(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = () => n(f.error); f.readAsDataURL(b); });
+// la huella es la que usa Git: sirve para no subir dos veces lo mismo y para comprobar lo que se descarga
+const gHuella = async b => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1', await new Blob(['blob ' + b.size + '\0', b]).arrayBuffer())), v => v.toString(16).padStart(2, '0')).join('');
+async function gSube(b) { const r = await gJ('/git/blobs', { method: 'POST', body: { content: await gB64(b), encoding: 'base64' } }); if (r.sha !== await gHuella(b)) throw dErr('github', 'huella distinta'); return r.sha; }
+const gBaja = async (sha, tipo) => { const b = (await gF('/git/blobs/' + sha, { crudo: true, lee: 'blob' })).v, c = new Blob([b], { type: tipo || '' }); if (await gHuella(c) !== sha) throw dErr('roto'); return c; };
+// el repositorio tiene que ser privado: si no, no se guarda nada
+async function gRepo() { const r = await gF('', {}, [404]); if (r.status === 404) throw dErr('repo'); const j = await r.json(); if (!j.private) throw dErr('publico'); gh.kb = j.size || 0; return j; }
+async function gCabeza(rama, crea) {
+  let r = await gF('/git/ref/heads/' + encodeURIComponent(rama), {}, [404, 409]);
+  if (!r.ok) { if (!crea) return null; await gF('/contents/LEEME.md', { method: 'PUT', body: { message: 'Primer guardado', content: await gB64(new Blob(['# Documentos del escáner\n\nCada carpeta de `documentos` es un documento: las fotos originales, las páginas retocadas y `documento.json`, que hace falta para volver a abrirlo en la app.\n'])) } }, [409, 422]); r = await gF('/git/ref/heads/' + encodeURIComponent(rama)); }
+  const sha = (await r.json()).object.sha, arbol = (await gJ('/git/commits/' + sha)).tree.sha, t = await gJ('/git/trees/' + arbol + '?recursive=1'); if (t.truncated) throw dErr('grande'); return { sha, arbol, a: new Map(t.tree.filter(x => x.type === 'blob').map(x => [x.path, x.sha])) };
 }
-const dCambia = (id, b, l) => dF(API + '/' + id + '?fields=id', { method: 'PATCH', ...dJson(b) }, l), dBaja = async (id, tipo) => { const b = await (await dF(API + '/' + id + '?alt=media')).blob(); return tipo ? new Blob([b], { type: tipo }) : b; };
-async function dLista(q) { let t = '', o = []; do { const r = await dJ(API + '?' + new URLSearchParams({ q, pageSize: '200', fields: 'nextPageToken,files(id,name,createdTime,appProperties)', ...(t ? { pageToken: t } : {}) })); o = o.concat(r.files || []); t = r.nextPageToken; } while (t && o.length < 1000); return o; }
-const dHuella = async b => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer())).slice(0, 12), v => v.toString(16).padStart(2, '0')).join('');
+const gJson = async sha => JSON.parse(await (await gBaja(sha)).text());
+const gIndice = async a => { try { const j = a.has(IND) ? await gJson(a.get(IND)) : null; return j && j.docs && typeof j.docs === 'object' ? j.docs : {}; } catch (e) { if (e.c && e.c !== 'roto' && e.c !== 'falta') throw e; return {}; } };
 const drvAj = p => { const { shape, rot, skew, mode, amt, lines, warn, cal, fx, name } = p; return { shape, rot, skew, mode, amt, lines, warn, cal, fx, name }; };
 // resumen de cómo está el documento, para saber si hay algo sin guardar
 const drvSello = () => { const s = JSON.stringify([$('#docN').value.trim(), pages.map(p => [p.id, p.status, p.blob ? p.blob.size : 0, p.file ? p.file.size : 0, drvAj(p)])]); let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = a * 33 ^ c; b = b * 31 + c | 0; } return s.length + '.' + (a >>> 0) + '.' + (b >>> 0); };
-const drvAlDia = () => !!D && !!D.sello && D.sello === drvSello();
-function drvEstado() { const n = pages.length, k = pending(), al = n && !k && drvAlDia(); $('#drvFila').hidden = !n; $('#drvG').disabled = !!k || drvOcupa; $('#drvE').textContent = !n ? '' : al ? 'Guardado en Drive' + (D.t ? ' el ' + drvFecha(D.t) : '') + '.' : D ? 'Hay cambios sin guardar en Drive.' : ''; $('#drvE').hidden = !$('#drvE').textContent; }
+const drvAlDia = () => !!D && !!D.sello && D.repo === gh.repo && D.sello === drvSello();
 const drvFecha = t => new Date(+t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const drvPon = p => { D = p; guarda(); };
+function drvEstado() { const n = pages.length, k = pending(), al = n && !k && drvAlDia(), e = $('#drvE'); $('#drvFila').hidden = !n; $('#drvG').disabled = !!k || drvOcupa; e.textContent = !n ? '' : al ? 'Guardado en GitHub' + (D.t ? ' el ' + drvFecha(D.t) : '') + '.' : D && D.js ? 'Hay cambios sin guardar en GitHub.' : ''; e.hidden = !e.textContent; }
 
-// ---------- guardar: fotos y páginas primero, el índice al final. Si se corta, en Drive sigue valiendo la versión anterior
+// ---------- guardar
 async function drvGuarda(aviso, forma) {
-  const lista = pages.slice(), sello = drvSello(), pdf = await pdfListo(); if (!pdf) throw dErr('nada'); const nombre = drvLimpia($('#docN').value) || pdf.name.replace(/\.pdf$/, '');
-  if (D && (D.cta !== cfg.drv.cta || forma === 'copia')) D = null;
-  if (D && D.carpeta) { const r = await dF(API + '/' + D.carpeta + '?fields=id,trashed,appProperties', {}, [404]), c = r.status === 404 ? null : await r.json(); if (!c || c.trashed) D = null; else if (D.rev && c.appProperties && c.appProperties.rev !== D.rev && forma !== 'sustituye') throw dErr('conflicto'); }
-  const raiz = async () => { const n = drvLimpia(cfg.drv.carpeta) || 'Escáner', l = await dLista(`mimeType='${CARP}' and name='${drvQ(n)}' and appProperties has { key='escaner' and value='raiz' } and trashed=false`); return l.length ? l.sort((a, b) => a.createdTime < b.createdTime ? -1 : 1)[0].id : dCarpeta(n, null, { escaner: 'raiz' }); };
-  if (!D) { aviso(0, 1, 'Creando la carpeta…'); const c = await dCarpeta(nombre, await raiz(), { escaner: 'a medias' }); D = { cta: cfg.drv.cta, carpeta: c, nombre, pag: {}, sobra: [] }; guarda(); }
-  const yo = D; if (!yo.orig) { yo.orig = await dCarpeta('Originales', yo.carpeta); guarda(); } if (!yo.ret) { yo.ret = await dCarpeta('Retocadas', yo.carpeta); guarda(); }
-  const N = lista.length, z = Math.max(2, String(N).length), idx = [];
-  for (let i = 0; i < N; i++) { const p = lista[i], g = yo.pag[p.id] = yo.pag[p.id] || {}, nn = String(i + 1).padStart(z, '0'), ext = ((p.file.name || '').match(/\.([a-z0-9]{2,5})$/i) || [, (p.file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')])[1].toLowerCase(); aviso(i, N + 1, `Guardando página ${i + 1} de ${N}…`);
-    const fh = await dHuella(p.file), nf = nn + ' original.' + ext; if (g.fh !== fh) { const v = g.f; g.f = await dSube({ name: nf, parents: [yo.orig] }, p.file); g.fh = fh; if (v) yo.sobra.push(v); g.nf = nf; guarda(); } else if (g.nf !== nf) { await dCambia(g.f, { name: nf }); g.nf = nf; }
-    if (p.status === 'done' && p.blob) { const sh = await dHuella(p.blob), ns = nn + (p.blob.type === 'image/png' ? '.png' : '.jpg'); if (g.sh !== sh) { const v = g.s; g.s = await dSube({ name: ns, parents: [yo.ret] }, p.blob); g.sh = sh; if (v) yo.sobra.push(v); g.ns = ns; guarda(); } else if (g.ns !== ns) { await dCambia(g.s, { name: ns }); g.ns = ns; } }
-    idx.push({ foto: g.f, fh: g.fh, tf: p.file.type, nf: p.file.name || '', ...(p.status === 'done' && p.blob ? { pag: g.s, ph: g.sh, tp: p.blob.type, w: p.w, h: p.h, mono: !!p.bits } : {}), aj: drvAj(p) }); }
-  aviso(N, N + 1, 'Guardando el PDF…'); const nn = nombre + '.pdf'; yo.pdf = await dSube(yo.pdf ? { name: nn } : { name: nn, parents: [yo.carpeta] }, pdf.blob, yo.pdf); guarda();
-  if (drvAb && drvAb.signal.aborted) throw dErr('parado'); drvAb = null; // el índice y la ficha van seguidos: ya no se puede parar
-  const rev = dId(), t = Date.now(), json = new Blob([JSON.stringify({ app: 'escaner', v: 1, nombre: $('#docN').value.trim(), guardado: t, paginas: idx })], { type: 'application/json' }); yo.json = await dSube(yo.json ? { name: 'documento.json' } : { name: 'documento.json', parents: [yo.carpeta] }, json, yo.json);
-  await dCambia(yo.carpeta, { name: nombre, appProperties: { escaner: 'doc', rev, json: yo.json, n: String(N), t: String(t) } }); yo.rev = rev; yo.t = t; yo.sello = sello;
-  const vivas = new Set(lista.map(p => String(p.id))); for (const k of Object.keys(yo.pag)) if (!vivas.has(k)) { yo.sobra.push(yo.pag[k].f, yo.pag[k].s); delete yo.pag[k]; } guarda();
-  while (yo.sobra.length) { const x = yo.sobra[0]; try { if (x) await dCambia(x, { trashed: true }, [403, 404]); } catch (e) { break; } yo.sobra.shift(); } guarda();
-  return N;
+  const lista = pages.slice(), sello = drvSello(), N = lista.length; aviso(0, 1, 'Conectando…'); const R = await gRepo(); let C = await gCabeza(R.default_branch, true);
+  if (D && (D.repo !== gh.repo || forma === 'copia')) D = null; if (!D) D = { repo: gh.repo, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), sub: [] }; const yo = D; guarda();
+  const mira = () => { if (!yo.ruta) return; const h = C.a.get(yo.ruta + 'documento.json'); if (!h) { yo.ruta = null; yo.js = null; } else if (h !== yo.js && forma !== 'sustituye') throw dErr('conflicto'); }; mira();
+  if (yo.ruta && drvAlDia()) return N; // no hay nada nuevo
+  const z = Math.max(2, String(N).length), nom = [], idx = [], hay = new Set([...C.a.values(), ...(yo.sub || [])]); // [ruta dentro de la carpeta, huella]
+  const pon = async (ruta, b) => { const h = await gHuella(b); if (!hay.has(h)) { await gSube(b); hay.add(h); yo.sub = (yo.sub || []).concat(h); guarda(); } nom.push([ruta, h]); return h; };
+  try {
+    for (let i = 0; i < N; i++) { const p = lista[i], nn = String(i + 1).padStart(z, '0'), ext = ((p.file.name || '').match(/\.([a-z0-9]{2,5})$/i) || [, (p.file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')])[1].toLowerCase(), di = `Guardando página ${i + 1} de ${N}…`; drvAv = t => aviso(i, N + 1, t); aviso(i, N + 1, di);
+      const foto = await pon('originales/' + nn + '.' + ext, p.file); aviso(i + .7, N + 1, di); const hecha = p.status === 'done' && p.blob, pag = hecha ? await pon('retocadas/' + nn + (p.blob.type === 'image/png' ? '.png' : '.jpg'), p.blob) : null;
+      idx.push({ foto, tf: p.file.type, nf: p.file.name || '', ...(hecha ? { pag, tp: p.blob.type, w: p.w, h: p.h, mono: !!p.bits } : {}), aj: drvAj(p) }); }
+    for (let v = 0; ; v++) { // si otro dispositivo guarda a la vez, se repite sobre lo último
+      aviso(N, N + 1, 'Terminando…'); const d = new Date(), base = drvLimpia($('#docN').value) || `Escaneo ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, usadas = new Set([...C.a.keys()].filter(k => k.startsWith(RAIZ) && k.split('/').length > 2).map(k => k.split('/')[1].toLowerCase()));
+      const mia = yo.ruta && yo.ruta.split('/')[1]; let car = base; for (let q = 2; usadas.has(car.toLowerCase()) && car.toLowerCase() !== (mia || '').toLowerCase(); q++) car = base + ' (' + q + ')'; if (mia && !$('#docN').value.trim()) car = mia;
+      const ruta = RAIZ + car + '/', t = Date.now(), js = new Blob([JSON.stringify({ app: 'escaner', v: 1, id: yo.id, nombre: $('#docN').value.trim(), guardado: t, paginas: idx })]), jh = await gSube(js), docs = await gIndice(C.a); if (mia) delete docs[mia]; docs[car] = { n: N, t }; const ih = await gSube(new Blob([JSON.stringify({ docs }, null, 1)]));
+      const quiero = new Map([...nom.map(([r, h]) => [ruta + r, h]), [ruta + 'documento.json', jh], [IND, ih]]), cam = [...quiero].filter(([k, h]) => C.a.get(k) !== h).map(([path, sha]) => ({ path, mode: '100644', type: 'blob', sha })); if (yo.ruta) for (const k of C.a.keys()) if (k.startsWith(yo.ruta) && !quiero.has(k)) cam.push({ path: k, mode: '100644', type: 'blob', sha: null });
+      const ar = await gJ('/git/trees', { method: 'POST', body: { base_tree: C.arbol, tree: cam } }), co = await gJ('/git/commits', { method: 'POST', body: { message: `${car}: ${N} ${N === 1 ? 'página' : 'páginas'}`, tree: ar.sha, parents: [C.sha] } });
+      if (drvAb && drvAb.signal.aborted) throw dErr('parado'); const ab = drvAb; drvAb = null; // este último paso ya no se para a medias
+      const r = await gF('/git/refs/heads/' + encodeURIComponent(R.default_branch), { method: 'PATCH', body: { sha: co.sha, force: false } }, [409, 422]); if (r.ok) { Object.assign(yo, { ruta, js: jh, t, sello, sub: [] }); guarda(); return N; }
+      drvAb = ab; if (v >= 3) throw dErr('github'); C = await gCabeza(R.default_branch); mira(); }
+  } catch (e) { if (e.c === 'invalido' || e.c === 'falta') { yo.sub = []; guarda(); } throw e; } finally { drvAv = null; }
 }
-const dId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 // ---------- abrir: se descarga y comprueba todo antes de tocar el documento que está abierto
+async function drvLista() { const R = await gRepo(), C = await gCabeza(R.default_branch); if (!C) return []; const docs = await gIndice(C.a), o = []; for (const [k, h] of C.a) { const m = k.match(/^documentos\/([^/]+)\/documento\.json$/); if (m) { const ru = RAIZ + m[1] + '/', i = docs[m[1]] || {}; o.push({ car: m[1], ruta: ru, js: h, t: i.t || 0, n: [...C.a.keys()].filter(x => x.startsWith(ru + 'originales/')).length }); } } return o.sort((a, b) => b.t - a.t || a.car.localeCompare(b.car)); }
 async function drvAbre(c, aviso) {
-  aviso(0, 1, 'Abriendo…'); const pr = c.appProperties || {}, j = JSON.parse(await (await dBaja(pr.json)).text()); if (j.app !== 'escaner' || !Array.isArray(j.paginas) || !j.paginas.length) throw dErr('roto'); if (j.v > 1) throw dErr('nueva');
-  const out = [], pag = {}, N = j.paginas.length;
-  for (let i = 0; i < N; i++) { const g = j.paginas[i]; aviso(i, N, `Descargando página ${i + 1} de ${N}…`); const f = await dBaja(g.foto, g.tf || 'image/jpeg'); if (await dHuella(f) !== g.fh) throw dErr('roto');
-    const p = { ...g.aj, id: ++pid, file: new File([f], g.nf || 'original', { type: f.type }), status: 'error' }; pag[p.id] = { f: g.foto, fh: g.fh };
-    if (g.pag) try { const b = await dBaja(g.pag, g.tp); if (await dHuella(b) !== g.ph) throw dErr('roto'); const m = await createImageBitmap(b), k = mk(m.width, m.height), x = k.getContext('2d', { willReadFrequently: g.mono }); x.drawImage(m, 0, 0); m.close(); p.sal = [b, await thumbOf(k), k.width, k.height, g.mono ? await bitsOf(x.getImageData(0, 0, k.width, k.height)) : null]; Object.assign(pag[p.id], { s: g.pag, sh: g.ph }); } catch (e) { if (e.c && e.c !== 'roto' && e.c !== 'falta') throw e; p.sal = null; p.status = 'queued'; } // la retocada falta o está dañada: se rehace con la foto original y los mismos ajustes
+  aviso(0, 1, 'Abriendo…'); const j = await gJson(c.js); if (j.app !== 'escaner' || !Array.isArray(j.paginas) || !j.paginas.length) throw dErr('roto'); if (j.v > 1) throw dErr('nueva'); const out = [], N = j.paginas.length;
+  for (let i = 0; i < N; i++) { const g = j.paginas[i], di = `Descargando página ${i + 1} de ${N}…`; drvAv = t => aviso(i, N, t); aviso(i, N, di); const f = await gBaja(g.foto, g.tf || 'image/jpeg'), p = { ...g.aj, id: ++pid, file: new File([f], g.nf || 'original', { type: f.type }), status: 'error' }; aviso(i + .7, N, di);
+    if (g.pag) try { const b = await gBaja(g.pag, g.tp), m = await createImageBitmap(b), k = mk(m.width, m.height), x = k.getContext('2d', { willReadFrequently: g.mono }); x.drawImage(m, 0, 0); m.close(); p.sal = [b, await thumbOf(k), k.width, k.height, g.mono ? await bitsOf(x.getImageData(0, 0, k.width, k.height)) : null]; } catch (e) { if (e.c && e.c !== 'roto' && e.c !== 'falta') throw e; p.sal = null; p.status = 'queued'; } // la retocada falta o está dañada: se rehace con la foto original y los mismos ajustes
     out.push(p); }
-  // carpetas del documento, para seguir guardando en el mismo sitio
-  const h = await dLista(`'${drvQ(c.id)}' in parents and trashed=false`), id = n => (h.find(x => x.name === n) || {}).id, pd = h.find(x => /\.pdf$/i.test(x.name));
   for (const p of pages) { if (p.url) URL.revokeObjectURL(p.url); if (p.turl && p.turl !== p.url) URL.revokeObjectURL(p.turl); } queue.length = 0;
-  for (const p of out) if (p.sal) { const [b, t, w, hh, bits] = p.sal; delete p.sal; setResult(p, b, t, w, hh); p.bits = bits; p.status = 'done'; p.rev = 1; }
-  for (const p of out) if (p.status === 'queued') { delete p.sal; queue.push(p); }
-  pages = out; $('#docN').value = j.nombre || ''; D = { cta: cfg.drv.cta, carpeta: c.id, orig: id('Originales'), ret: id('Retocadas'), json: pr.json, pdf: pd && pd.id, rev: pr.rev, t: +pr.t, pag, sobra: [] }; D.sello = drvSello(); updCount(); show('v-doc'); if (queue.length) pump(); return N;
+  for (const p of out) { const s = p.sal; delete p.sal; if (s) { setResult(p, s[0], s[1], s[2], s[3]); p.bits = s[4]; p.status = 'done'; p.rev = 1; } else if (p.status === 'queued') queue.push(p); }
+  pages = out; $('#docN').value = j.nombre || ''; D = { repo: gh.repo, id: j.id, ruta: c.ruta, js: c.js, t: j.guardado, sub: [] }; D.sello = drvSello(); updCount(); show('v-doc'); if (queue.length) pump(); return N;
 }
 // ---------- ventana
 const drvEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1903,38 +1890,34 @@ function drvVe(t, h) { $('#drvT').textContent = t; drvC.innerHTML = h; if (!drvD
 const drvBot = (sel, f) => { const b = drvC.querySelector(sel); if (b) b.onclick = f; };
 const drvCierra = () => { if (!drvOcupa) drvDlg.close(); };
 drvDlg.addEventListener('cancel', e => { if (drvOcupa) e.preventDefault(); }); drvDlg.onclick = e => { if (e.target === drvDlg) drvCierra(); };
-const DMSG = { negado: 'No has dado permiso a la app para usar Drive.', entrada: 'Google no ha aceptado la entrada. Revisa el identificador en Ajustes.', gis: 'No se ha podido cargar la entrada de Google. Revisa la conexión o los bloqueadores del navegador.', ventana: 'El navegador ha bloqueado la ventana de Google. Permite las ventanas emergentes para esta página y prueba otra vez.', cerrada: 'Has cerrado la ventana de Google sin terminar.', caduco: 'La sesión de Google ha caducado. Vuelve a intentarlo: seguirá donde se quedó.', lleno: 'No queda espacio en ese Google Drive.', red: 'Sin conexión. Vuelve a intentarlo: seguirá donde se quedó.', google: 'Google Drive no responde ahora. Vuelve a intentarlo en un rato.', falta: 'Falta algún archivo de este documento en Drive: puede que se haya borrado.', roto: 'Este documento de Drive está incompleto o se ha modificado fuera de la app.', nueva: 'Este documento se guardó con una versión más nueva de la app. Recarga la página.', parado: 'Parado. En Drive sigue la versión anterior.' };
-function drvFallo(e, otra) { console.log('drive', e && e.c, e && e.message); drvVe('Google Drive', `<p class="err">${DMSG[e && e.c] || 'No se ha podido completar: ' + drvEsc(e && e.message || 'error')}</p>${e && e.c === 'parado' ? '' : '<p>El documento sigue en este dispositivo.</p>'}<button class="go" data-r>Reintentar</button><button data-c>Cerrar</button>`); drvBot('[data-r]', otra); drvBot('[data-c]', drvCierra); }
+const DMSG = { llave: 'La llave no vale o ha caducado. Crea otra y pégala en los ajustes.', permiso: 'La llave no puede escribir en ese repositorio. Al crearla, elige el repositorio y da a «Contents» permiso de lectura y escritura.', repo: 'No encuentro ese repositorio. Comprueba el nombre y que la llave lo tenga seleccionado.', publico: 'Ese repositorio es público: cualquiera vería tus documentos. No he subido nada. Hazlo privado o usa otro.', limite: 'GitHub no admite más envíos por ahora. Vuelve a intentarlo dentro de una hora: seguirá donde se quedó.', red: 'Sin conexión. Vuelve a intentarlo: seguirá donde se quedó.', github: 'GitHub no responde bien ahora. Vuelve a intentarlo en un rato.', falta: 'Falta algún archivo en GitHub. Vuelve a intentarlo.', invalido: 'GitHub ha rechazado el guardado. Vuelve a intentarlo.', roto: 'Este documento está incompleto o se ha modificado fuera de la app.', nueva: 'Este documento se guardó con una versión más nueva de la app. Recarga la página.', grande: 'Ese repositorio tiene demasiados archivos. Usa otro nuevo.', parado: 'Parado. En GitHub no ha cambiado nada.' };
+function drvFallo(e, otra) { console.log('github', e && e.c, e && e.message); const aj = ['llave', 'permiso', 'repo', 'publico'].includes(e && e.c); drvVe('GitHub', `<p class="err">${DMSG[e && e.c] || 'No se ha podido completar: ' + drvEsc(e && e.message || 'error')}</p>${pages.length ? '<p>El documento sigue en este dispositivo.</p>' : ''}<button class="go" data-r>${aj ? 'Revisar ajustes' : 'Reintentar'}</button><button data-c>Cerrar</button>`); drvBot('[data-r]', aj ? () => drvAjustes(otra) : otra); drvBot('[data-c]', drvCierra); }
 async function drvTrabaja(tit, f) { let wl = null; drvOcupa = true; drvEstado(); drvAb = new AbortController(); drvVe(tit, '<p id="drvP" role="status">Conectando…</p><progress id="drvB" max="1" value="0"></progress><button data-p>Parar</button>'); drvBot('[data-p]', () => { if (drvAb) drvAb.abort(); }); try { wl = navigator.wakeLock && await navigator.wakeLock.request('screen'); } catch (e) {}
   try { return await f((a, b, t) => { const p = $('#drvP'), q = $('#drvB'); if (p) p.textContent = t; if (q) q.value = a / b; }); } finally { drvOcupa = false; drvAb = null; if (wl) wl.release().catch(() => {}); drvEstado(); } }
+const drvListoP = () => gh.repo && gh.llave;
 async function drvPideGuardar(forma) {
-  if (!pages.length || pending()) return void toast('Espera a que terminen de procesarse'); if (!drvId()) return drvAjustes('guarda'); if (document.activeElement) document.activeElement.blur();
-  try { await drvEntra(); const n = await drvTrabaja('Guardar en Drive', a => drvGuarda(a, forma)); drvDlg.close(); toast(n === 1 ? 'Guardado en Drive: 1 página' : 'Guardado en Drive: ' + n + ' páginas'); }
-  catch (e) { if (e.c === 'nada') return drvDlg.open && drvDlg.close(); if (e.c === 'conflicto') { drvVe('Hay otra versión en Drive', '<p>Este documento se ha guardado desde otro dispositivo después de abrirlo aquí. ¿Qué hago con lo que tienes ahora?</p><button class="go" data-1>Guardarlo como copia</button><button data-2>Sustituir la versión de Drive</button><button data-c>Cancelar</button>'); drvBot('[data-1]', () => drvPideGuardar('copia')); drvBot('[data-2]', () => drvPideGuardar('sustituye')); drvBot('[data-c]', drvCierra); return; }
-    if (e.c === 'falta') { drvVe('Falta algo en Drive', '<p>Se ha borrado algún archivo de este documento en Drive. Lo que tienes aquí está completo: puedo guardarlo entero en una carpeta nueva.</p><button class="go" data-1>Guardarlo de nuevo</button><button data-c>Cancelar</button>'); drvBot('[data-1]', () => drvPideGuardar('copia')); drvBot('[data-c]', drvCierra); return; }
-    drvFallo(e, () => drvPideGuardar(forma)); }
+  if (!pages.length || pending()) return void toast('Espera a que terminen de procesarse'); if (!drvListoP()) return drvAjustes(() => drvPideGuardar()); if (document.activeElement) document.activeElement.blur();
+  try { const al = forma ? false : drvAlDia(), n = await drvTrabaja('Guardar en GitHub', a => drvGuarda(a, forma)); drvDlg.close(); toast((al ? 'Ya estaba guardado: ' : 'Guardado en GitHub: ') + n + (n === 1 ? ' página' : ' páginas')); }
+  catch (e) { if (e.c === 'conflicto') { drvVe('Hay otra versión en GitHub', '<p>Este documento se ha guardado desde otro dispositivo después de abrirlo aquí. ¿Qué hago con lo que tienes ahora?</p><button class="go" data-1>Guardarlo como copia</button><button data-2>Sustituir la versión de GitHub</button><button data-c>Cancelar</button>'); drvBot('[data-1]', () => drvPideGuardar('copia')); drvBot('[data-2]', () => drvPideGuardar('sustituye')); drvBot('[data-c]', drvCierra); return; } drvFallo(e, () => drvPideGuardar(forma)); }
 }
 async function drvPideAbrir() {
-  if (!drvId()) return drvAjustes('abre');
-  try { await drvEntra(); const l = await drvTrabaja('Abrir de Drive', a => { a(0, 1, 'Buscando documentos…'); return dLista("appProperties has { key='escaner' and value='doc' } and trashed=false"); }); l.sort((a, b) => +(b.appProperties.t || 0) - +(a.appProperties.t || 0));
-    if (!l.length) { drvVe('Abrir de Drive', `<p>No hay documentos guardados por esta app en ${drvEsc(cfg.drv.cta || 'esta cuenta')}.</p><button data-k>Usar otra cuenta</button><button data-c>Cerrar</button>`); }
-    else { drvVe('Abrir de Drive', `<p>${drvEsc(cfg.drv.cta)}</p><div class="lista">${l.map((c, i) => `<button data-i="${i}">${drvEsc(c.name)}<small>${c.appProperties.n || '?'} ${c.appProperties.n === '1' ? 'página' : 'páginas'} · ${drvFecha(c.appProperties.t)}</small></button>`).join('')}</div><button data-k>Usar otra cuenta</button><button data-c>Cerrar</button>`); }
-    drvBot('[data-c]', drvCierra); drvBot('[data-k]', () => drvOtra(drvPideAbrir));
-    drvC.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const c = l[+b.dataset.i]; if (pages.length && !drvAlDia()) { drvVe('Vas a cerrar el documento actual', `<p>Lo que tienes abierto no está guardado en Drive. Si abres «${drvEsc(c.name)}», se pierde de este dispositivo.</p><button class="go" data-g>Guardarlo antes en Drive</button><button data-s>Abrir sin guardar</button><button data-c>Cancelar</button>`); drvBot('[data-g]', () => drvPideGuardar()); drvBot('[data-s]', () => drvBajar(c)); drvBot('[data-c]', drvCierra); } else drvBajar(c); });
-  } catch (e) { drvFallo(e, drvPideAbrir); }
+  if (!drvListoP()) return drvAjustes(drvPideAbrir);
+  try { const l = await drvTrabaja('Abrir de GitHub', a => { a(0, 1, 'Buscando documentos…'); return drvLista(); }), mb = gh.kb / 1024, oc = mb < 1 ? '' : `Ocupa ${mb < 1000 ? Math.round(mb) + ' MB' : (mb / 1024).toFixed(1).replace('.', ',') + ' GB'}${mb > 800 ? '. GitHub recomienda no pasar de 1 GB: conviene empezar un repositorio nuevo' : ' de 1 GB recomendado'}.`;
+    drvVe('Abrir de GitHub', `<p>${drvEsc(gh.repo)}. ${oc}</p>${l.length ? `<div class="lista">${l.map((c, i) => `<button data-i="${i}">${drvEsc(c.car)}<small>${c.n} ${c.n === 1 ? 'página' : 'páginas'}${c.t ? ' · ' + drvFecha(c.t) : ''}</small></button>`).join('')}</div>` : '<p>Todavía no hay documentos guardados.</p>'}<button data-c>Cerrar</button>`); drvBot('[data-c]', drvCierra);
+    drvC.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const c = l[+b.dataset.i]; if (pages.length && !drvAlDia()) { drvVe('Vas a cerrar el documento actual', `<p>Lo que tienes abierto no está guardado en GitHub. Si abres «${drvEsc(c.car)}», se pierde de este dispositivo.</p><button class="go" data-g>Guardarlo antes en GitHub</button><button data-s>Abrir sin guardar</button><button data-c>Cancelar</button>`); drvBot('[data-g]', () => drvPideGuardar()); drvBot('[data-s]', () => drvBajar(c)); drvBot('[data-c]', drvCierra); } else drvBajar(c); });
+  } catch (e) { if (e.c === 'parado') return drvDlg.close(); drvFallo(e, drvPideAbrir); }
 }
-async function drvBajar(c) { try { await drvEntra(); const n = await drvTrabaja('Abrir de Drive', a => drvAbre(c, a)); drvDlg.close(); toast(n === 1 ? 'Abierto: 1 página' : 'Abierto: ' + n + ' páginas'); } catch (e) { if (e.c === 'parado') return drvDlg.close(); drvFallo(e, () => drvBajar(c)); } }
-async function drvOtra(luego) { try { await drvEntra(true); toast('Cuenta: ' + cfg.drv.cta); luego(); } catch (e) { drvFallo(e, () => drvOtra(luego)); } }
+async function drvBajar(c) { try { const n = await drvTrabaja('Abrir de GitHub', a => drvAbre(c, a)); drvDlg.close(); toast(n === 1 ? 'Abierto: 1 página' : 'Abierto: ' + n + ' páginas'); } catch (e) { if (e.c === 'parado') return drvDlg.close(); drvFallo(e, () => drvBajar(c)); } }
 function drvAjustes(luego) {
-  const falta = !drvId();
-  drvVe('Google Drive', `${falta ? '<p>Falta conectar la app con Google. Se hace una sola vez y es gratis: hay que crear un identificador y pegarlo aquí.</p><p><a href="https://github.com/sgalsant/escaner#google-drive" target="_blank" rel="noopener">Cómo crearlo, paso a paso</a></p>' : `<p>Cuenta: <b style="padding:0;font:inherit;font-weight:700">${drvEsc(cfg.drv.cta || 'se elige al guardar o abrir')}</b></p>`}
-  <label>Carpeta en Drive<input id="drvF" maxlength="60" autocomplete="off" value="${drvEsc(cfg.drv.carpeta)}"></label>
-  <label>Identificador de Google<input id="drvI" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…apps.googleusercontent.com" value="${drvEsc(cfg.drv.id)}"></label>
-  <button class="go" data-ok>${falta ? 'Conectar' : 'Listo'}</button>${falta ? '' : '<button data-k>Usar otra cuenta</button>' + (cfg.drv.cta ? '<button data-q>Desconectar de Google</button>' : '')}<button data-c>Cancelar</button>`);
-  const toma = () => { const id = $('#drvI').value.trim(); if (id && !/^[\w-]+\.apps\.googleusercontent\.com$/.test(id)) { toast('Ese identificador no es válido: acaba en .apps.googleusercontent.com'); return false; } if (!id && !DRV_ID) { toast('Pega el identificador de Google'); return false; } if (id !== cfg.drv.id) drvTok = null; cfg.drv.id = id; cfg.drv.carpeta = drvLimpia($('#drvF').value) || 'Escáner'; saveCfg(); drvCarga().catch(() => {}); return true; };
-  drvBot('[data-ok]', () => { if (!toma()) return; if (luego === 'guarda') drvPideGuardar(); else if (luego === 'abre') drvPideAbrir(); else drvCierra(); });
-  drvBot('[data-k]', () => { if (toma()) drvOtra(() => drvAjustes()); }); drvBot('[data-c]', drvCierra);
-  drvBot('[data-q]', () => { try { if (drvTok) google.accounts.oauth2.revoke(drvTok.t, () => {}); } catch (e) {} drvTok = null; cfg.drv.cta = ''; saveCfg(); drvCierra(); toast('Desconectado. Los documentos siguen en Drive'); });
+  drvVe('Conectar con GitHub', `<label>Repositorio privado<input id="drvF" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="usuario/repositorio" value="${drvEsc(gh.repo)}"></label>
+  <a class="btn" id="drv1" target="_blank" rel="noopener">1. Crear el repositorio</a><a class="btn" id="drv2" target="_blank" rel="noopener">2. Crear la llave</a>
+  <p>En la llave, marca «Only select repositories» y elige ese repositorio. Al final copia la llave: solo se ve una vez.</p>
+  <label>3. Pega aquí la llave<input id="drvI" type="password" autocomplete="off" placeholder="${gh.llave ? 'Ya hay una guardada' : 'github_pat_…'}"></label>
+  <button class="go" data-ok>Comprobar y conectar</button>${gh.llave ? '<button data-q>Olvidar la llave en este dispositivo</button>' : ''}<button data-c>Cancelar</button>`);
+  const repo = () => $('#drvF').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$|\/+$/g, ''), une = () => { const [u, n] = (repo() + '/').split('/'); $('#drv1').href = 'https://github.com/new?' + new URLSearchParams({ ...(u ? { owner: u } : {}), name: n || 'escaner-documentos', visibility: 'private', description: 'Documentos del escáner' }); $('#drv2').href = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: ('Escáner ' + (n || '')).slice(0, 40).trim(), description: 'Guardar y abrir documentos del escáner', ...(u ? { target_name: u } : {}), expires_in: '366', contents: 'write' }); }; une(); $('#drvF').oninput = une;
+  drvBot('[data-ok]', async () => { const r = repo(), k = $('#drvI').value.trim(); if (!/^[\w.-]+\/[\w.-]+$/.test(r)) return void toast('Escribe el repositorio así: usuario/nombre'); if (!k && !gh.llave) return void toast('Falta pegar la llave'); if (k && !/^(github_pat_|gh[a-z]_)\w+$/.test(k)) return void toast('Eso no parece una llave de GitHub: empieza por github_pat_'); const antes = { ...gh }; gh.repo = r; if (k) gh.llave = k;
+    try { await drvTrabaja('Conectar con GitHub', async a => { a(0, 1, 'Comprobando…'); await gRepo(); }); ghPon(); drvEstado(); if (luego) luego(); else { drvDlg.close(); toast('Conectado con ' + r); } } catch (e) { Object.assign(gh, antes); if (e.c === 'parado') return drvAjustes(luego); console.log('github', e.c); drvAjustes(luego); $('#drvF').value = r; $('#drvF').oninput(); drvC.insertAdjacentHTML('afterbegin', `<p class="err" role="alert">${DMSG[e.c] || drvEsc(e.message)}</p>`); } });
+  drvBot('[data-c]', drvCierra); drvBot('[data-q]', () => { gh.llave = ''; ghPon(); drvCierra(); toast('Llave olvidada en este dispositivo'); });
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-drv]'); if (!b || b.disabled || drvOcupa) return; ({ guarda: () => drvPideGuardar(), abre: drvPideAbrir, ajustes: () => drvAjustes() })[b.dataset.drv](); });
 bdCola = recupera(); syncSet(); updCount();

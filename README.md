@@ -19,7 +19,7 @@ Toda la app está en [`index.html`](index.html). Se usa desde el navegador y tam
 - **Avisa de las fotos borrosas o lejanas** y permite repetirlas sin que la página pierda su sitio.
 - **Guarda** todas las páginas en un PDF, o cada una como imagen, y las **comparte** con otras aplicaciones.
 - **Conserva el documento** en el dispositivo aunque se cierre la app.
-- **Google Drive:** guarda y recupera documentos completos, con las fotos originales, las páginas retocadas, el PDF y los ajustes. Se elige la cuenta y la carpeta.
+- **GitHub:** guarda y recupera documentos completos en un repositorio privado, con las fotos originales, las páginas retocadas y los ajustes.
 
 ## Cómo se usa
 
@@ -30,42 +30,33 @@ Toda la app está en [`index.html`](index.html). Se usa desde el navegador y tam
 
 El documento se guarda en el dispositivo hasta que se pulsa **Nuevo**. El navegador puede borrarlo si se limpian sus datos, así que conviene guardar el PDF de lo importante.
 
-## Google Drive
+## Guardar en GitHub
 
-Cada documento es una carpeta:
+Cada documento es una carpeta de un repositorio **privado**, distinto de este:
 
 ```
-Escáner/
+documentos/
   Nombre del documento/
-    Originales/      las fotos tal como se hicieron
-    Retocadas/       las páginas ya limpias
-    Nombre del documento.pdf
+    originales/      las fotos tal como se hicieron
+    retocadas/       las páginas ya limpias
     documento.json   orden de las páginas y ajustes: no lo borres, hace falta para volver a abrirlo
 ```
 
-Al volver a guardar solo se suben las páginas que han cambiado. Las versiones sustituidas van a la papelera de Drive. La carpeta se puede mover dentro de Drive sin que la app la pierda.
+Cada guardado es una sola confirmación: entra entero o no entra. Solo se suben las páginas que han cambiado. El PDF no se sube, porque la app lo vuelve a crear al abrir el documento.
 
 ### Conectarlo por primera vez
 
-La app necesita un identificador de Google. Es gratis y se crea una sola vez, mejor desde un ordenador:
+En la app, pulsa **Guardar en GitHub**. La ventana lleva a los dos formularios ya rellenos:
 
-1. Entra en [console.cloud.google.com](https://console.cloud.google.com/) y crea un proyecto, por ejemplo «Escáner».
-2. En **APIs y servicios > Biblioteca**, busca **Google Drive API** y pulsa **Habilitar**.
-3. En **Google Auth Platform**, rellena los datos de la app. En **Público** elige **Externo** y después pulsa **Publicar aplicación**.
-4. En **Clientes**, pulsa **Crear cliente** y elige **Aplicación web**. En **Orígenes autorizados de JavaScript** escribe `https://sgalsant.github.io`, sin barra final ni nada detrás.
-5. Copia el **ID de cliente**, que acaba en `.apps.googleusercontent.com`, y pégalo en la app: **Ajustes > Cuenta y carpeta de Google Drive**.
+1. **Crear el repositorio.** Déjalo en privado. Si es público, la app se niega a guardar.
+2. **Crear la llave.** En *Repository access* marca *Only select repositories* y elige solo ese repositorio. El permiso *Contents* debe ser de lectura y escritura.
+3. Copia la llave y pégala en la app.
 
-Los nombres de los menús pueden variar un poco. El ID de cliente no es una contraseña. El *secreto* de cliente no se usa: no lo pegues en ningún sitio.
+### Conviene saber
 
-La app pide el permiso `drive.file`: solo ve los archivos que ha creado ella, no el resto del Drive. El acceso dura una hora y no se guarda en el dispositivo. Las cuentas de un centro o una empresa pueden tener bloqueadas las aplicaciones externas.
-
-| Filtro | Para qué sirve |
-|---|---|
-| Color | El inicial. Letra suave y colores del papel. Ocupa alrededor de 1 MB por página. |
-| Grises | Igual, sin color. |
-| Fotocopia | Blanco y negro puro. Es el que menos ocupa, pero la letra poco nítida sale más gruesa. |
-
-En **Ajustes** se elige la calidad (300 o 200 ppp en A4), si los folios se ajustan a la proporción A4 y si cada foto se ajusta a mano antes de añadirla.
+- **La llave es como una contraseña.** Se guarda en el navegador y solo se envía a GitHub. No la compartas. Si pierdes el dispositivo, bórrala en GitHub: *Settings > Developer settings > Personal access tokens*.
+- **Borrar no elimina del todo.** Lo que borras o sustituyes sigue en el historial. Para eliminarlo de verdad, lo más sencillo es borrar el repositorio. Por eso es buena idea usar uno por curso.
+- **Espacio.** GitHub recomienda no pasar de 1 GB por repositorio. La app muestra cuánto ocupa al abrir la lista.
 
 ## Instalarla
 
