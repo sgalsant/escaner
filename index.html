@@ -133,7 +133,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .bar.tools .tog[aria-pressed=true]{background:none;color:var(--acc2);border-color:transparent}
 .ctrl{padding-top:8px;gap:2px}.ctrl .sl{height:40px}.ctrl .sl input{height:40px}
 .stage{min-height:200px;padding:10px}#stF{touch-action:none}#stF *{touch-action:none}#out{transform-origin:0 0;will-change:transform}
-.zoom{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(20,21,24,.78);color:#fff;font-size:13px;padding:6px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}
+.zoom{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(20,21,24,.78);color:#fff;font-size:13px;padding:6px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}
 .note{padding:8px max(4vw,14px)}
 .bar.main .btn{flex:1 1 0;max-width:120px;min-height:58px;flex-direction:column;gap:5px;padding:0 2px;font-size:13px;border-color:transparent;background:none}.bar.main .btn.go{flex:1.25 1 0;background:var(--acc)}
 .menu p{margin:0;padding:0 6px 8px;font-size:15px;color:var(--mute)}.menu a{display:flex;align-items:center;min-height:50px;padding:0 16px;font-weight:600;color:var(--ink)}.menu .go{justify-content:center;background:var(--acc)}
@@ -143,6 +143,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #hoja[data-m=mano] .listo,#hoja[data-m=listo] .mano{display:none}.menu>div{display:grid}
 [hidden],.sinia #bAi,.sinia #bAi0,.sinia #menu [data-a=ai]{display:none!important}
 #stCam{padding:0}#vid{width:100%;height:100%;object-fit:contain}#cvCam{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ctrl{position:relative}#bArr{position:absolute;right:12px;top:-54px;min-height:44px;border-radius:99px;padding:0 16px;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.35)}#bArr svg{width:20px;height:20px}
+#ovr{position:absolute;pointer-events:none;transform-origin:0 0;display:none}.arron #ovr{display:block}.arron .ctrl,.arron .bar,.arron #zoomTip{display:none}
+.arr{display:none;gap:10px;padding:12px max(4vw,14px);border-top:1px solid var(--line);background:var(--bg)}.arron .arr{display:grid}.arr p{margin:0;font-size:15px;line-height:1.35}.arr .chk{font-size:15px}.arr .fila{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px}.arr .fila button{padding:0 8px}
 .guia{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,21,24,.82);color:#fff;font-weight:600;font-size:15px;padding:8px 14px;border-radius:99px;white-space:nowrap}.guia:empty{display:none}.guia.ok{background:#1d7a3d}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.flash.on{animation:fl .35s}@keyframes fl{from{opacity:.85}to{opacity:0}}
 .bcam{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;gap:8px;padding:10px 12px;background:var(--glass);position:relative}.bcam button{min-height:50px}#camLuz{position:absolute;right:12px;top:-58px}
@@ -217,7 +220,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(520p
   </section>
 
   <section class="view" id="v-filt">
-    <div class="stage" id="stF"><canvas id="out"></canvas><span class="zoom" id="zoomTip" hidden>Pellizca o toca dos veces para ampliar</span><div class="busy" id="busy2">Procesando…</div></div>
+    <div class="stage" id="stF"><canvas id="out"></canvas><canvas id="ovr" aria-hidden="true"></canvas><span class="zoom" id="zoomTip" hidden>Pellizca o toca dos veces para ampliar</span><div class="busy" id="busy2">Procesando…</div></div>
     <div class="ctrl">
       <div class="seg" role="group" aria-label="Filtro">
         <button data-m="copy" aria-pressed="true">Fotocopia</button>
@@ -225,6 +228,7 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(520p
         <button data-m="color" aria-pressed="false">Color</button>
         <button data-m="orig" aria-pressed="false">Original</button>
       </div>
+      <button id="bArr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20l-4.5-4.5 11-11L21 11l-9 9zM9 10l6 6M12 20h8"/></svg><span id="arrN">Arrugas</span></button>
       <label class="sl"><span id="slName">Intensidad</span><input type="range" id="amt" min="0" max="100" value="55"><output id="amtV">55</output></label>
     </div>
     <div class="bar tools">
@@ -233,6 +237,11 @@ dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(520p
       <button id="bLines" class="tog" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 11h16M4 16h10"/></svg><span>Renglones</span></button>
       <button id="bAi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1z"/></svg><span>Claude</span></button>
       <button id="bAdd" class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Añadir</span></button>
+    </div>
+    <div class="arr" id="arr">
+      <p id="arrT" role="status"></p>
+      <label class="chk"><input type="checkbox" id="arrS" checked>Respetar el texto al pasar el dedo</label>
+      <div class="fila"><button id="arrU">Deshacer</button><button id="arrA">Borrar todas</button><button id="arrOk" class="go">Listo</button></div>
     </div>
     <div class="ai" id="ai">
       <h3><span>Pedir a Claude</span><button id="aiUndo" hidden>Deshacer</button><button id="aiX">Cerrar</button></h3>
@@ -1000,7 +1009,46 @@ function calidadFoto(P) {
   return { nit: Math.min(f(X), f(Y) * 1.15), largo: Math.max(W, H) / scale };
 }
 // Arreglos sobre la página ya limpia: zonas con otro filtro, zonas borradas y recorte. Cajas [x, y, ancho, alto] de 0 a 1 sobre la página sin recortar.
-const hasFx = f => !!f && (f.zones.length > 0 || f.fix.length > 0 || f.erase.length > 0 || !!f.crop);
+// ---------- arrugas dudosas ----------
+// Una marca se guarda en coordenadas de 0 a 1 de la página sin recortar: {t:'m', r, p:[x,y,…]} mancha propuesta (discos sueltos) · {t:'t', r, p, s} trazo del dedo; s: respetar el texto. r va en proporción al lado largo.
+// celdas de unos 0,25 mm: media, mínimo, cambio brusco con las vecinas y dónde hay tinta (oscura o de borde nítido, como el lápiz)
+function celdas(P) {
+  if (P.cel) return P.cel; const { W, H, G, mask } = P, q = Math.max(1, Math.round(Math.max(W, H) / 1100)), w = Math.ceil(W / q), h = Math.ceil(H / q), N = w * h, md = new Float32Array(N), mn = new Float32Array(N).fill(255), nn = new Uint16Array(N), gr = new Float32Array(N), ink = new Uint8Array(N);
+  for (let y = 0; y < H; y++) { const b = (y / q | 0) * w; for (let x = 0; x < W; x++) { const i = y * W + x, j = b + (x / q | 0), v = mask[i] ? 250 : G[i]; md[j] += v; nn[j]++; if (v < mn[j]) mn[j] = v; } }
+  for (let j = 0; j < N; j++) md[j] = Math.min(250, md[j] / (nn[j] || 1));
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const j = y * w + x; gr[j] = Math.max(Math.abs(md[j + 1] - md[j - 1]), Math.abs(md[j + w] - md[j - w]), Math.abs(md[j + w + 1] - md[j - w - 1]) * .8, Math.abs(md[j + w - 1] - md[j - w + 1]) * .8); }
+  return P.cel = { q, w, h, md, mn, gr };
+}
+const crece = (m, w, h, R) => { const o = new Uint8Array(m.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x]) for (let v = Math.max(0, y - R); v <= Math.min(h - 1, y + R); v++) for (let u = Math.max(0, x - R); u <= Math.min(w - 1, x + R); u++) o[v * w + u] = 1; return o; };
+function dudas(P, sal) { // sal: la página como se ve ahora, sin recortar; solo se propone lo que se nota
+  const { q, w, h, md, mn, gr } = celdas(P), { W, H, n } = P, N = w * h, ink = crece(mn.map(v => v < 128 ? 1 : 0), w, h, 3), Q = new Int32Array(N);
+  const c = mk(w, h), cx = c.getContext('2d', { willReadFrequently: true }); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.imageSmoothingQuality = 'high'; cx.drawImage(sal, 0, 0, w, h); const d = cx.getImageData(0, 0, w, h).data;
+  const pal = new Uint8Array(N), lab = new Uint8Array(N), out = []; for (let j = 0; j < N; j++) if (!ink[j] && d[j * 4 + 1] < 246 && md[j] < 243) pal[j] = 1;
+  for (let s0 = 0; s0 < N; s0++) { if (!pal[s0] || lab[s0]) continue; let b = 0, e = 0, x0 = w, x1 = 0, y0 = h, y1 = 0, sg = 0, sc = 0, ve = 0; Q[e++] = s0; lab[s0] = 1;
+    while (b < e) { const j = Q[b++], x = j % w, y = j / w | 0, i = (Math.min(H - 1, y * q + (q >> 1)) * W + Math.min(W - 1, x * q + (q >> 1))) * 4; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; sg += gr[j]; sc += Math.max(n[i], n[i + 1], n[i + 2]) - Math.min(n[i], n[i + 1], n[i + 2]); ve += 1 - d[j * 4 + 1] / 255;
+      for (let v = Math.max(0, y - 3); v <= Math.min(h - 1, y + 3); v++) for (let u = Math.max(0, x - 3); u <= Math.min(w - 1, x + 3); u++) { const k = v * w + u; if (pal[k] && !lab[k]) { lab[k] = 1; Q[e++] = k; } } }
+    if (e < 10 || Math.max(x1 - x0, y1 - y0) < 8 || e > N * .05 || ve < 2.5) continue; // demasiado pequeña, enorme (una caja o una foto) o casi invisible
+    const nit = sg / e, col = sc / e; if (nit > 12 || col > 10) continue; // borde nítido o color: es tinta
+    const z = Math.max(w, h), S = new Set(), p = []; for (let i = 0; i < e; i++) { const x = Q[i] % w, y = Q[i] / w | 0, k = (y >> 1) * w + (x >> 1); if (S.has(k)) continue; S.add(k); p.push(+(((x >> 1) * 2 + 1) / w).toFixed(4), +(((y >> 1) * 2 + 1) / h).toFixed(4)); }
+    out.push({ ve, nit, col, box: [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h], m: { t: 'm', r: +(2.7 / z).toFixed(5), p } }); }
+  return out.sort((a, b) => b.ve - a.ve).slice(0, 40);
+}
+// dibuja la forma de una marca en un lienzo de w × h
+function formaMarca(x, m, w, h) {
+  const R = m.r * Math.max(w, h), p = m.p; x.beginPath();
+  if (m.t === 'm' || p.length < 4) { for (let i = 0; i < p.length; i += 2) { x.moveTo(p[i] * w + R, p[i + 1] * h); x.arc(p[i] * w, p[i + 1] * h, R, 0, 7); } x.fill(); }
+  else { x.lineWidth = 2 * R; x.lineCap = x.lineJoin = 'round'; x.moveTo(p[0] * w, p[1] * h); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i] * w, p[i + 1] * h); x.stroke(); }
+}
+// pinta de blanco las marcas sobre la página limpia. Con s, lo que parece tinta se queda
+function quitaMarcas(P, x, arr) {
+  const { W, H } = P; x.fillStyle = x.strokeStyle = '#fff'; for (const m of arr) if (!m.s) formaMarca(x, m, W, H);
+  const T = arr.filter(m => m.s); if (!T.length) return; const { w, h, md, mn, gr } = celdas(P);
+  const tin = P.tinta || (P.tinta = crece(md.map((v, j) => mn[j] < 115 || gr[j] > 14 && v < 243 ? 1 : 0), w, h, 2));
+  const c = mk(w, h), y = c.getContext('2d', { willReadFrequently: true }); y.fillStyle = y.strokeStyle = '#fff'; for (const m of T) formaMarca(y, m, w, h);
+  const im = y.getImageData(0, 0, w, h), d = im.data; for (let j = 0; j < w * h; j++) if (tin[j] || d[j * 4 + 3] < 128) d[j * 4 + 3] = 0; else d[j * 4 + 3] = 255; y.putImageData(im, 0, 0);
+  x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, w, h, 0, 0, w * celdas(P).q, h * celdas(P).q); x.imageSmoothingEnabled = true;
+}
+const hasFx = f => !!f && ((f.arr || []).length > 0 || f.zones.length > 0 || f.fix.length > 0 || f.erase.length > 0 || !!f.crop);
 function finishPage(P, warped, mode, amt, fx) {
   const W = P.W, H = P.H, c = mk(W, H), x = c.getContext('2d'), px = b => { const X = Math.round(b[0] * W), Y = Math.round(b[1] * H); return [X, Y, Math.max(1, Math.round((b[0] + b[2]) * W) - X), Math.max(1, Math.round((b[1] + b[3]) * H) - Y)]; };
   const paint = (m, a, r) => { if (m === 'orig') r ? x.drawImage(warped, ...r, ...r) : x.drawImage(warped, 0, 0); else { P.tone = null; const im = renderImage(P, m, a); r ? x.putImageData(im, 0, 0, ...r) : x.putImageData(im, 0, 0); } };
@@ -1008,6 +1056,7 @@ function finishPage(P, warped, mode, amt, fx) {
   for (const z of fx.zones) paint(z.mode, z.amt, px(z.box));
   for (const z of fx.fix) { const r = px(z.box); x.putImageData(pintaRefuerzo(P, r, z.kind, mode), r[0], r[1]); }
   x.fillStyle = '#fff'; for (const b of fx.erase) x.fillRect(...px(b));
+  if (mode !== 'orig' && (fx.arr || []).length) quitaMarcas(P, x, fx.arr);
   const mono = mode === 'copy' && fx.zones.every(z => z.mode === 'copy') && fx.fix.every(z => z.kind !== 'gris'); if (!fx.crop) return { canvas: c, mono };
   const r = px(fx.crop), o = mk(r[2], r[3]); o.getContext('2d').drawImage(c, ...r, 0, 0, r[2], r[3]); return { canvas: o, mono };
 }
@@ -1247,7 +1296,7 @@ async function openEditor(file, p) {
   const c = await loadSrc(file);
   st.src = c; st.sd = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; st.P = null; st.file = file; st.editId = p ? p.id : null;
   st.rot = p && p.rot != null ? p.rot : null; st.skew = p && p.skew != null ? p.skew : null; st.mode = p ? p.mode : cfg.mode; st.amt = p ? p.amt : 55; st.lines = p ? p.lines : true;
-  st.fx = p && p.fx ? JSON.parse(JSON.stringify(p.fx)) : noFx(); st.name = p && p.name || ''; if (typeof aiReset === 'function') aiReset();
+  st.fx = p && p.fx ? { arr: [], ...JSON.parse(JSON.stringify(p.fx)) } : noFx(); st.name = p && p.name || ''; if (typeof aiReset === 'function') aiReset();
   const det = p && p.shape ? null : pickShape(c, await mlHint(file));
   setShape(p && p.shape ? JSON.parse(JSON.stringify(p.shape)) : det || { c: inset(c), whole: true });
   $('#bAdd span').textContent = p ? 'Guardar' : 'Añadir'; st.ini = null; st.forma0 = null; st.shapeChanged = false;
@@ -1319,9 +1368,9 @@ $('#bCancel').onclick = () => { aiReset(); st.editId = null; show(pages.length ?
 
 
 // ---------- filtro (editor manual) ----------
-const noFx = () => ({ zones: [], fix: [], erase: [], crop: null });
+const noFx = () => ({ zones: [], fix: [], erase: [], arr: [], crop: null });
 const turnBox = b => [1 - b[1] - b[3], b[0], b[3], b[2]]; // la caja tras girar la página 90° a la derecha
-const turnFx = f => ({ fix: f.fix.map(z => ({ ...z, box: turnBox(z.box) })), zones: f.zones.map(z => ({ ...z, box: turnBox(z.box) })), erase: f.erase.map(turnBox), crop: f.crop && turnBox(f.crop) });
+const turnFx = f => ({ fix: f.fix.map(z => ({ ...z, box: turnBox(z.box) })), zones: f.zones.map(z => ({ ...z, box: turnBox(z.box) })), erase: f.erase.map(turnBox), arr: (f.arr || []).map(m => ({ ...m, p: m.p.map((v, i) => i % 2 ? m.p[i - 1] : +(1 - m.p[i + 1]).toFixed(4)) })), crop: f.crop && turnBox(f.crop) });
 const turnPage = n => { for (let i = 0; i < n; i++) { st.rot = (st.rot + 1) % 4; st.fx = turnFx(st.fx); } };
 async function rebuild() {
   busy('#busy2', true); await tick();
@@ -1339,12 +1388,12 @@ $('#bWarp').onclick = applyCrop;
 function fitOut() {
   const c = $('#out'), s = $('#stF'), aw = s.clientWidth - 20, ah = s.clientHeight - 20; zFin();
   if (!c.width || aw <= 0 || ah <= 0) return; const k = Math.min(aw / c.width, ah / c.height);
-  c.style.width = Math.floor(c.width * k) + 'px'; c.style.height = Math.floor(c.height * k) + 'px';
+  c.style.width = Math.floor(c.width * k) + 'px'; c.style.height = Math.floor(c.height * k) + 'px'; if (arr.on) arrDibuja();
 }
 const roF = new ResizeObserver(fitOut); roF.observe($('#stF'));
 function render() {
   if (!st.P) return;
-  const c = $('#out'), f = finishPage(st.P, st.warped, st.mode, st.amt, st.fx); st.mono = f.mono; c.width = f.canvas.width; c.height = f.canvas.height; c.getContext('2d').drawImage(f.canvas, 0, 0);
+  const c = $('#out'), f = arr.on ? arrPagina() : finishPage(st.P, st.warped, st.mode, st.amt, st.fx); arr.vis = arr.on || st.fx.crop ? null : f.canvas; arrCuenta(); st.mono = f.mono; c.width = f.canvas.width; c.height = f.canvas.height; c.getContext('2d').drawImage(f.canvas, 0, 0);
   fitOut();
 }
 let rq = 0;
@@ -1361,24 +1410,80 @@ $('#bBack').onclick = () => { st.forma0 = JSON.stringify(shapeNow()); show('v-cr
 let atras = 0;
 $('#bAtras').onclick = () => {
   if (cam) return camFin();
+  if (arr.on) return arrFin();
   if (aiCtl) return void toast('Espera a que termine o pulsa Parar');
   if ($('#v-crop').classList.contains('on') && st.forma0 && st.P) { setShape(JSON.parse(st.forma0)); st.shapeChanged = false; return show('v-filt'); }
   if (st.ini !== snap() && Date.now() - atras > 3500) { atras = Date.now(); return void toast(st.editId == null ? 'La foto no se ha añadido. Toca ‹ otra vez para descartarla' : 'Hay cambios sin guardar. Toca ‹ otra vez para descartarlos'); }
   atras = 0; $('#bCancel').click();
 };
+// ---------- modo arrugas: tocar las propuestas o repasar con el dedo ----------
+const arr = { on: false, base: null, prop: [], pas: [], tr: null, t: 0, vis: null };
+const arrRecorte = () => st.fx.crop || [0, 0, 1, 1];
+// la página con las marcas quitadas; en el modo se guarda lo demás ya hecho, para que cada toque responda al momento
+function arrPagina() {
+  if (!arr.base) arr.base = finishPage(st.P, st.warped, st.mode, st.amt, { ...st.fx, crop: null, arr: [] });
+  const b = arr.base.canvas, k = arrRecorte(), c = mk(b.width, b.height), x = c.getContext('2d'); x.drawImage(b, 0, 0); quitaMarcas(st.P, x, st.fx.arr || []); if (!st.fx.crop) return { canvas: c, mono: arr.base.mono };
+  const r = [Math.round(k[0] * b.width), Math.round(k[1] * b.height)], w = Math.round((k[0] + k[2]) * b.width) - r[0], h = Math.round((k[1] + k[3]) * b.height) - r[1], o = mk(w, h); o.getContext('2d').drawImage(c, r[0], r[1], w, h, 0, 0, w, h); return { canvas: o, mono: arr.base.mono };
+}
+function arrBusca() { const f = arr.vis || finishPage(st.P, st.warped, st.mode, st.amt, { ...st.fx, crop: null }).canvas, k = arrRecorte(); return dudas(st.P, f).filter(z => { const x = (z.box[0] + z.box[2]) / 2, y = (z.box[1] + z.box[3]) / 2; return x > k[0] && x < k[0] + k[2] && y > k[1] && y < k[1] + k[3]; }); }
+// el botón dice cuántas hay, sin frenar el deslizador
+function arrCuenta() {
+  if (arr.on) return; clearTimeout(arr.t); const b = $('#bArr'); b.hidden = st.mode === 'orig'; $('#arrN').textContent = 'Arrugas'; if (b.hidden) return;
+  const P = st.P; arr.t = setTimeout(function cuenta() { if (zm.pt.size || performance.now() - zm.t < 700) return void (arr.t = setTimeout(cuenta, 700)); // sin estorbar al dedo
+    if (st.P !== P || arr.on || !$('#v-filt').classList.contains('on')) return; try { const n = arrBusca().length; $('#arrN').textContent = n ? 'Arrugas · ' + n : 'Arrugas'; } catch (e) {} }, 700);
+}
+const arrIgual = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+const arrTiene = m => st.fx.arr.findIndex(z => arrIgual(z, m));
+function arrDibuja() {
+  const o = $('#out'), v = $('#ovr'), w = o.offsetWidth, h = o.offsetHeight, e = Math.min(4, 1800 / Math.max(1, w, h)), k = arrRecorte(), x = v.getContext('2d'); v.style.left = o.offsetLeft + 'px'; v.style.top = o.offsetTop + 'px'; v.style.width = w + 'px'; v.style.height = h + 'px'; v.width = Math.round(w * e); v.height = Math.round(h * e);
+  // contorno alrededor de cada marca y, dentro, un tinte suave que deja ver lo que hay debajo
+  const W = v.width / k[2], H = v.height / k[3], z1 = Math.sqrt(zm.k), capa = (L, col, a, hol, gr) => { if (!L.length) return; const c = mk(v.width, v.height), y = c.getContext('2d'); y.translate(-k[0] * W, -k[1] * H); const pin = d => { for (const m of L) formaMarca(y, { ...m, r: m.r + d * e / Math.max(W, H) }, W, H); };
+    y.fillStyle = y.strokeStyle = col; pin(hol + gr); y.globalCompositeOperation = 'destination-out'; pin(hol); y.globalCompositeOperation = 'source-over'; y.globalAlpha = a; const t = mk(v.width, v.height), u = t.getContext('2d'); u.translate(-k[0] * W, -k[1] * H); u.fillStyle = u.strokeStyle = col; for (const m of L) formaMarca(u, { ...m, r: m.r + hol * e / Math.max(W, H) }, W, H); y.setTransform(1, 0, 0, 1, 0, 0); y.drawImage(t, 0, 0); x.drawImage(c, 0, 0); };
+  const pend = arr.prop.filter(z => arrTiene(z.m) < 0); capa(pend.map(z => z.m), '#e8431c', .16, 2.5 / z1, 1.8 / z1); capa(st.fx.arr, '#1d8f45', .1, 1 / z1, 1.2 / z1); if (arr.tr) capa([arr.tr], '#1d8f45', .3, 0, 1.2 / z1);
+  // las borradas llevan un visto: el color no es la única señal
+  x.strokeStyle = '#fff'; x.lineCap = x.lineJoin = 'round'; const R = 6.5 * e / z1;
+  for (const m of st.fx.arr) { const c = arrCaja(m), X = Math.min(v.width - R, Math.max(R, ((c[0] + c[2]) / 2 - k[0]) * W)), Y = Math.min(v.height - R, Math.max(R, ((c[1] + c[3]) / 2 - k[1]) * H)); if (m.t === 't') continue; x.beginPath(); x.arc(X, Y, R, 0, 7); x.fillStyle = '#1d7a3d'; x.fill(); x.lineWidth = R * .3; x.beginPath(); x.moveTo(X - R * .45, Y); x.lineTo(X - R * .1, Y + R * .36); x.lineTo(X + R * .48, Y - R * .36); x.stroke(); }
+  const n = pend.length, q = arr.prop.length; $('#arrT').textContent = q ? (n ? `${n} ${n === 1 ? 'marca dudosa' : 'marcas dudosas'}. Toca las que quieras borrar, o pasa el dedo por otras.` : 'Todas las propuestas están borradas. Toca una para recuperarla, o pasa el dedo por otras.') : 'No veo arrugas claras. Pasa el dedo por lo que quieras borrar.'; const ul = st.fx.arr[st.fx.arr.length - 1]; if (ul && ul.t === 't' && ul.s) $('#arrT').textContent = 'Si ha quedado algo, desmarca «Respetar el texto» y repásalo.';
+  $('#arrA').textContent = n || !q ? 'Borrar todas' : 'Recuperar'; $('#arrA').disabled = !q; $('#arrU').disabled = !arr.pas.length;
+}
+function arrCambia(f) { arr.pas.push(st.fx.arr.slice()); if (arr.pas.length > 60) arr.pas.shift(); f(); arrVe(); }
+function arrVe() { const z = [zm.k, zm.x, zm.y]; render(); if (z[0] > 1) { [zm.k, zm.x, zm.y] = z; zPinta(); } arrDibuja(); }
+$('#bArr').onclick = async () => { if (!st.P || st.mode === 'orig') return; clearTimeout(arr.t); busy('#busy2', true); await tick(); try { arr.prop = arrBusca(); for (const m of st.fx.arr) if (m.t === 'm') arr.prop.push({ m, box: arrCaja(m) }); arr.pas = []; arr.base = null; arr.tr = null; arr.on = true; $('#v-filt').classList.add('arron'); render(); fitOut(); arrDibuja(); } catch (e) { arrFin(); toast('No se ha podido buscar arrugas'); } busy('#busy2', false); };
+const arrCaja = m => { const X = m.p.filter((v, i) => !(i % 2)), Y = m.p.filter((v, i) => i % 2); return [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)]; };
+function arrFin() { arr.on = false; arr.base = arr.vis = null; arr.prop = []; arr.tr = null; $('#v-filt').classList.remove('arron'); if (st.P) render(); }
+$('#arrOk').onclick = arrFin;
+$('#arrU').onclick = () => { const v = arr.pas.pop(); if (v) { st.fx.arr = v; arrVe(); } };
+$('#arrA').onclick = () => { const f = arr.prop.filter(z => arrTiene(z.m) < 0); arrCambia(() => { st.fx.arr = f.length ? [...st.fx.arr, ...f.map(z => z.m)] : st.fx.arr.filter(m => !arr.prop.some(z => arrIgual(z.m, m))); }); };
+const arrPunto = e => { const r = $('#out').getBoundingClientRect(), k = arrRecorte(); return [k[0] + (e.clientX - r.left) / r.width * k[2], k[1] + (e.clientY - r.top) / r.height * k[3], r.width / k[2], r.height / k[3]]; };
+function arrToque(e) {
+  const [x, y, w, h] = arrPunto(e); let mej = null, dm = 24; const dist = m => { let d = 1e9; for (let i = 0; i < m.p.length; i += 2) { const a = i + 2 < m.p.length && m.t === 't' ? i + 2 : i, ax = m.p[i] * w, ay = m.p[i + 1] * h, bx = m.p[a] * w - ax, by = m.p[a + 1] * h - ay, X = x * w - ax, Y = y * h - ay, t = Math.max(0, Math.min(1, (X * bx + Y * by) / (bx * bx + by * by || 1))); d = Math.min(d, Math.hypot(X - t * bx, Y - t * by)); } return Math.max(0, d - m.r * Math.max(w, h)); };
+  for (const z of arr.prop) { const d = dist(z.m); if (d < dm) { dm = d; mej = z.m; } }
+  if (!mej) for (const m of st.fx.arr) { const d = dist(m); if (d < 8) mej = m; }
+  if (!mej) return void toast('Ahí no hay ninguna marca. Pasa el dedo por encima para borrarla');
+  const i = arrTiene(mej); arrCambia(() => { st.fx.arr = i < 0 ? [...st.fx.arr, mej] : st.fx.arr.filter((_, k) => k !== i); });
+}
 // ampliar el resultado: pellizcar, arrastrar y doble toque
 const zm = { k: 1, x: 0, y: 0, pt: new Map(), t: 0 }, stF = $('#stF');
-const zPinta = () => { $('#out').style.transform = zm.k === 1 ? '' : `translate(${zm.x}px,${zm.y}px) scale(${zm.k})`; };
+const zPinta = () => { $('#ovr').style.transform = $('#out').style.transform = zm.k === 1 ? '' : `translate(${zm.x}px,${zm.y}px) scale(${zm.k})`; };
 const zFin = () => { zm.k = 1; zm.x = zm.y = 0; zPinta(); };
 function zEn(k, cx, cy) { // cx, cy: punto de la pantalla que no debe moverse
   const o = $('#out'), r = o.getBoundingClientRect(), bx = r.left - zm.x, by = r.top - zm.y, px = (cx - r.left) / zm.k, py = (cy - r.top) / zm.k; k = Math.min(8, Math.max(1, k)); zm.x = cx - bx - px * k; zm.y = cy - by - py * k; zm.k = k; zLim(); }
 function zLim() { const o = $('#out'), s = stF.getBoundingClientRect(), r = o.getBoundingClientRect(), bx = r.left - zm.x - s.left, by = r.top - zm.y - s.top, w = o.offsetWidth * zm.k, h = o.offsetHeight * zm.k, f = (v, b, w, S) => w <= S ? (S - w) / 2 - b : Math.min(-b + 8, Math.max(S - w - b - 8, v)); if (zm.k === 1) zm.x = zm.y = 0; else { zm.x = f(zm.x, bx, w, s.width); zm.y = f(zm.y, by, h, s.height); } zPinta(); }
-stF.addEventListener('pointerdown', e => { zm.pt.set(e.pointerId, [e.clientX, e.clientY]); try { stF.setPointerCapture(e.pointerId); } catch (x) {} if (zm.pt.size === 1) { const n = performance.now(); if (n - zm.t < 320 && Math.hypot(e.clientX - zm.ux, e.clientY - zm.uy) < 30) { if (zm.k > 1) zFin(); else { zEn(3, e.clientX, e.clientY); zVisto(); } zm.t = 0; } else zm.t = n; zm.ux = e.clientX; zm.uy = e.clientY; } else zm.t = 0; });
+stF.addEventListener('pointerdown', e => { zm.pt.set(e.pointerId, [e.clientX, e.clientY]); try { stF.setPointerCapture(e.pointerId); } catch (x) {} if (zm.pt.size === 1 && !arr.on) { const n = e.timeStamp; if (n - zm.t < 320 && Math.hypot(e.clientX - zm.ux, e.clientY - zm.uy) < 30) { if (zm.k > 1) zFin(); else { zEn(3, e.clientX, e.clientY); zVisto(); } zm.t = 0; } else zm.t = n; zm.ux = e.clientX; zm.uy = e.clientY; } else zm.t = 0; });
 stF.addEventListener('pointermove', e => { const a = zm.pt.get(e.pointerId); if (!a) return; const n = [e.clientX, e.clientY];
   if (zm.pt.size === 2) { const b = [...zm.pt].find(([k]) => k !== e.pointerId)[1], d0 = Math.hypot(a[0] - b[0], a[1] - b[1]), d1 = Math.hypot(n[0] - b[0], n[1] - b[1]); zm.x += (n[0] - a[0]) / 2; zm.y += (n[1] - a[1]) / 2; zPinta(); zEn(zm.k * d1 / Math.max(20, d0), (n[0] + b[0]) / 2, (n[1] + b[1]) / 2); zVisto(); }
-  else if (zm.k > 1) { zm.x += n[0] - a[0]; zm.y += n[1] - a[1]; zLim(); }
+  else if (zm.k > 1 && !arr.on) { zm.x += n[0] - a[0]; zm.y += n[1] - a[1]; zLim(); }
   zm.pt.set(e.pointerId, n); });
 for (const n of ['pointerup', 'pointercancel']) stF.addEventListener(n, e => zm.pt.delete(e.pointerId));
+// en el modo arrugas un dedo marca y dos amplían o mueven
+let arrIni = null, arrRq = 0;
+stF.addEventListener('pointerdown', e => { if (!arr.on) return; if (zm.pt.size > 1) { arrIni = null; if (arr.tr) { arr.tr = null; arrDibuja(); } return; } arrIni = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+stF.addEventListener('pointermove', e => { if (!arr.on || !arrIni || e.pointerId !== arrIni.id) return; const [x, y, w, h] = arrPunto(e);
+  if (!arr.tr) { if (Math.hypot(e.clientX - arrIni.x, e.clientY - arrIni.y) < 9) return; const a = arrPunto({ clientX: arrIni.x, clientY: arrIni.y }); arr.tr = { t: 't', r: +(11 / Math.max(w, h)).toFixed(5), s: $('#arrS').checked ? 1 : 0, p: [+a[0].toFixed(4), +a[1].toFixed(4)] }; }
+  const p = arr.tr.p, n = p.length; if (n < 1200 && Math.hypot((x - p[n - 2]) * w, (y - p[n - 1]) * h) > 2.5) p.push(+x.toFixed(4), +y.toFixed(4)); cancelAnimationFrame(arrRq); arrRq = requestAnimationFrame(() => { if (arr.tr) arrDibuja(); }); });
+stF.addEventListener('pointerup', e => { if (!arr.on || !arrIni || e.pointerId !== arrIni.id) return; arrIni = null; const t = arr.tr; arr.tr = null; if (t) arrCambia(() => { st.fx.arr = [...st.fx.arr, t]; }); else arrToque(e); });
+stF.addEventListener('pointerup', () => { if (arr.on && !arr.tr) arrDibuja(); });
+stF.addEventListener('pointercancel', () => { arrIni = null; if (arr.tr) { arr.tr = null; arrDibuja(); } });
 stF.addEventListener('wheel', e => { e.preventDefault(); zEn(zm.k * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
 let zTip = true; try { zTip = !localStorage.getItem('fotocopia-zoom'); } catch (e) {} $('#zoomTip').hidden = !zTip;
 function zVisto() { if (!zTip) return; zTip = false; $('#zoomTip').hidden = true; try { localStorage.setItem('fotocopia-zoom', '1'); } catch (e) {} }
