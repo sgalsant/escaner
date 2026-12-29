@@ -707,15 +707,38 @@ function paperLight(d, W, H, pD) {
     if (np < cells.length * .45) continue;
     if (top75 > paper * .26 && tint < 1.7 && (f.edge > Math.min(bw, bh) * .06 || f.n > nb * .14)) grow(cells.filter(i => Lm[i] > top75 * .85 && !bar[i] && papel(i))); }
   // penumbra: entre papel iluminado y papel en sombra el salto es de luz, no de tinta; ahí vale la luz medida (borrando los trazos)
-  let mmF; { const mm = mmF = (a, R, f) => { const sg = f === Math.max ? 1 : -1, w = wx && wTry(() => { if (!pW) { pW = [wAlloc(nb * 4), wAlloc(nb * 4), wAlloc(nb * 4)]; } wF32(pW[0], nb).set(a); wx.ventana(pW[0], pW[1], pW[2], bw, bh, R, sg); return wF32(pW[1], nb).slice(); }); if (w) return w;
+  const plie = new Uint8Array(nb); let mmF; { const mm = mmF = (a, R, f) => { const sg = f === Math.max ? 1 : -1, w = wx && wTry(() => { if (!pW) { pW = [wAlloc(nb * 4), wAlloc(nb * 4), wAlloc(nb * 4)]; } wF32(pW[0], nb).set(a); wx.ventana(pW[0], pW[1], pW[2], bw, bh, R, sg); return wF32(pW[1], nb).slice(); }); if (w) return w;
       const t = new Float32Array(nb), o = new Float32Array(nb), z0 = f === Math.max ? -1 : 1e9;
       for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let v = z0; for (let z = Math.max(0, x - R); z <= Math.min(bw - 1, x + R); z++) v = f(v, a[y * bw + z]); t[y * bw + x] = v; }
       for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let v = z0; for (let z = Math.max(0, y - R); z <= Math.min(bh - 1, y + R); z++) v = f(v, t[z * bw + x]); o[y * bw + x] = v; } return o; };
     const hiP = mm(Float32Array.from(Lm, (v, i) => st[i] ? v : -1), 6, Math.max), loP = mm(Float32Array.from(Lm, (v, i) => st[i] ? v : 1e9), 6, Math.min), cl = m.map(a => mm(mm(a, 2, Math.max), 2, Math.min)), pen = [];
     for (let i = 0; i < nb; i++) if (hiP[i] > 0 && loP[i] < 1e8 && hiP[i] > loP[i] * 1.35 && (cl[0][i] + cl[1][i] + cl[2][i]) / 3 > loP[i] * .8) pen.push(i);
     for (const i of pen) { st[i] = 1; soft[i] = 0; for (let k = 0; k < 3; k++) m[k][i] = cl[k][i]; }
+    // pliegue: franja recta y larga, del tono del papel, que se oscurece poco a poco al menos por un lado; una caja o un trazo cambian de golpe por los dos
+    const luz = m.map(() => new Float32Array(nb)), RP = 16, CR = Float32Array.from(cl[0], (v, i) => Math.log((v + 4) / (cl[1][i] + 4))), CB = Float32Array.from(cl[2], (v, i) => Math.log((v + 4) / (cl[1][i] + 4)));
+    for (const vert of [false, true]) { const A = vert ? bh : bw, C = vert ? bw : bh, sa = vert ? bw : 1, sc = vert ? 1 : bw; // A: a lo largo del pliegue; C: a través
+      const lar = (a, R) => { const o = new Float32Array(nb); for (let c = 0; c < C; c++) { let s = 0, n = 0; for (let z = -R; z < A; z++) { if (z + R < A) { s += a[c * sc + (z + R) * sa]; n++; } if (z - R - 1 >= 0) { s -= a[c * sc + (z - R - 1) * sa]; n--; } if (z >= 0) o[c * sc + z * sa] = s / n; } } return o; };
+      // luz del papel a lo largo del pliegue: percentil 85 de unos 9 mm, que se salta las letras y conserva el surco
+      const per = a => { const R = 9, o = new Float32Array(nb), t = new Float32Array(2 * R + 1); for (let c = 0; c < C; c++) for (let z = 0; z < A; z++) { let n = 0; for (let k = Math.max(0, z - R); k <= Math.min(A - 1, z + R); k++) { const v = a[c * sc + k * sa]; let q = n++; while (q > 0 && t[q - 1] > v) { t[q] = t[q - 1]; q--; } t[q] = v; } o[c * sc + z * sa] = t[Math.floor((n - 1) * .85)]; } return o; };
+      const V = per(Lm), R5 = lar(CR, 5), B5 = lar(CB, 5), cand = new Uint8Array(nb);
+      for (let c = 0; c < C; c++) for (let a = 0; a < A; a++) { const i = c * sc + a * sa, D = V[i]; if (D < paper * .25) continue; let sube = 0, suave = false, cerca = false, tono = true, papel = false;
+        for (const dir of [-1, 1]) { let mx = D, im = i, st2 = 0; for (let k = 1; k <= RP; k++) { const e = c + dir * k; if (e < 0 || e >= C) break; const j = e * sc + a * sa, v = V[j]; if (k < 6 && v > D * 1.05) cerca = true; if (v > mx) { mx = v; im = j; } st2 = Math.max(st2, v - V[j - dir * Math.min(k, 2) * sc]); }
+          const r = mx / D - 1; if (r > sube) { sube = r; papel = !!st[im]; tono = Math.abs(R5[im] - R5[i]) < .08 && Math.abs(B5[im] - B5[i]) < .08; } if (r >= .03 && st2 < (mx - D) * .72) suave = true; }
+        if (cerca && sube < .5 && suave && tono && papel) cand[i] = 1; }
+      const d2 = new Float32Array(nb); for (let c = 0; c < C; c++) for (let a = 0; a < A; a++) { const i = c * sc + a * sa; for (let k = -2; k <= 2; k++) if (c + k >= 0 && c + k < C && cand[i + k * sc]) { d2[i] = 1; break; } }
+      const f = lar(d2, 28), ok = [], ya = new Uint8Array(nb);
+      // se sigue el mismo pliegue al otro lado de una caja o de un renglón; ha de cruzar más de media hoja, que un trazo de bolígrafo no lo hace
+      const tramos = []; for (let i0 = 0; i0 < nb; i0++) { if (!cand[i0] || ya[i0] || f[i0] <= .6) continue; const g = [i0], vis = new Uint8Array(A); let lon = 0, sumC = 0; ya[i0] = 1;
+        for (let n = 0; n < g.length; n++) { const i = g[n], a = vert ? i / bw | 0 : i % bw, c = vert ? i % bw : i / bw | 0; if (!vis[a]) { vis[a] = 1; lon++; sumC += c; }
+          for (let k = -40; k <= 40; k++) if (a + k >= 0 && a + k < A) for (let h = -2; h <= 2; h++) if (c + h >= 0 && c + h < C) { const j = i + k * sa + h * sc; if (cand[j] && !ya[j]) { ya[j] = 1; g.push(j); } } }
+        if (lon > 12) tramos.push({ g, lon, c: sumC / lon }); }
+      for (const t of tramos) { let n = 0; for (const u of tramos) if (Math.abs(u.c - t.c) < 8) n += u.lon; if (n > A * .48) for (const i of t.g) ok.push(i); } // los tramos alineados a los dos lados de una foto cuentan juntos
+      // el propio escalón: hasta 3 celdas más hacia el lado claro
+      { const ya = new Uint8Array(nb); for (const i of ok) ya[i] = 1; for (let n = ok.length - 1; n >= 0; n--) { const i = ok[n], c = vert ? i % bw : i / bw | 0; for (const dir of [-1, 1]) for (let k = 1; k <= 3; k++) { if (c + dir * k < 0 || c + dir * k >= C) break; const j = i + dir * k * sc; if (V[j] < V[j - dir * sc] * 1.015 || !st[j] && bar[j]) break; if (!ya[j]) { ya[j] = 1; ok.push(j); } } } }
+      if (ok.length) m.forEach((a, k) => { const v0 = per(a), v = v0.map((z, i) => Math.min(z, cl[k][i])); for (const i of ok) { const c = vert ? i % bw : i / bw | 0, w = c > 0 && c < C - 1 ? v[i] - Math.abs(v[i + sc] - v[i - sc]) * .25 : v[i]; luz[k][i] = plie[i] ? Math.min(luz[k][i], w) : w; } }); for (const i of ok) plie[i] = 1; }
+    for (let i = 0; i < nb; i++) if (plie[i]) { st[i] = 1; soft[i] = 0; for (let k = 0; k < 3; k++) m[k][i] = luz[k][i]; }
     // hendidura estrecha (menos de unos 7 mm) más oscura que el papel que la rodea: es tinta, y el fondo se toma de alrededor. Un pliegue es neutro y suave: se le pide más
-    const pn = new Uint8Array(nb); for (const i of pen) pn[i] = 1; const c5 = m.map(a => mm(mm(a, 6, Math.max), 6, Math.min));
+    const pn = Uint8Array.from(plie); for (const i of pen) pn[i] = 1; const c5 = m.map(a => mm(mm(a, 6, Math.max), 6, Math.min));
     for (let i = 0; i < nb; i++) { if (!st[i] || soft[i] || pn[i]) continue; const a = c5[0][i] / Math.max(1, m[0][i]), b = c5[1][i] / Math.max(1, m[1][i]), c = c5[2][i] / Math.max(1, m[2][i]), hd = a * .299 + b * .587 + c * .114; if (hd > (Math.max(a, b, c) / Math.min(a, b, c) > 1.035 ? 1.045 : 1.1)) soft[i] = 1; }
     // el papel que asoma junto a las letras (media de unos 9 mm) vale como fondo si su luz y su color están entre los del papel ya reconocido alrededor
     const RV = 12, pe = Float32Array.from(Lm, (v, i) => v * 1.1 > hi[i] ? 1 : 0), sv = a => boxBlur(boxBlur(a, bw, bh, 3), bw, bh, 3), pw = sv(pe), c6 = m.map(a => { const v = sv(a.map((z, i) => z * pe[i])); for (let i = 0; i < nb; i++) v[i] = pw[i] > .02 ? v[i] / pw[i] : -99; return v; }), val = f => { const a = new Float32Array(nb), b = new Float32Array(nb); for (let i = 0; i < nb; i++) if (st[i] && !soft[i]) a[i] = b[i] = f(i); else { a[i] = -1; b[i] = 1e9; } return [mm(a, RV, Math.max), mm(b, RV, Math.min)]; };
@@ -736,12 +759,13 @@ function paperLight(d, W, H, pD) {
         p.v[i] = p.v[i] + (1 - p.w[i]) * up; } }
     return boxBlur(boxBlur(lv[0].v, bw, bh, 1), bw, bh, 1); });
   {
-    for (const c of ch) { const s = boxBlur(c, bw, bh, 1), o = boxBlur(mmF(mmF(s, 9, Math.min), 9, Math.max), bw, bh, 3); for (let i = 0; i < nb; i++) c[i] = Math.min(c[i], o[i] * 1.015); } }
-  return { ch, B, bw, bh };
+    for (const c of ch) { const s = boxBlur(c, bw, bh, 1), o = boxBlur(mmF(mmF(s, 9, Math.min), 9, Math.max), bw, bh, 3); for (let i = 0; i < nb; i++) c[i] = Math.min(c[i], o[i] * 1.015); }
+    for (let k = 0; k < 3; k++) for (let i = 0; i < nb; i++) if (plie[i]) ch[k][i] = Math.min(ch[k][i], m[k][i]); }
+  return { ch, B, bw, bh, plie };
 }
 function prepData(c, scale) {
   const W = c.width, H = c.height, N = W * H, d = c.px || c.getContext('2d').getImageData(0, 0, W, H).data, r = Math.max(1, Math.round((scale || 1) * 1.1));
-  const pD = wTry(() => { wx.inicio(); return wPut(d); }) || 0, { ch, B, bw, bh } = paperLight(d, W, H, pD);
+  const pD = wTry(() => { wx.inicio(); return wPut(d); }) || 0, { ch, B, bw, bh, plie } = paperLight(d, W, H, pD);
   let n, G, S;
   // tinta más oscura, más clara y media de cada zona (~45 px): el texto pálido necesita un corte más alto que la negrita
   const B2 = Math.max(4, Math.round(Math.max(W, H) / 400)), gw = Math.ceil(W / B2), gh = Math.ceil(H / B2), up = new Float32Array(gw * gh), av = new Float32Array(gw * gh); let lo = new Float32Array(gw * gh).fill(255);
@@ -768,7 +792,7 @@ function prepData(c, scale) {
   if (!fast) for (let y = 0; y < H; y++) { const by = (y / B2 | 0) * gw; for (let x = 0; x < W; x++) { const j = by + (x / B2 | 0), v = S[y * W + x]; if (v < lo[j]) lo[j] = v; if (v > up[j]) up[j] = v; av[j] += v; } }
   for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) av[y * gw + x] /= Math.min(B2, W - x * B2) * Math.min(B2, H - y * B2);
   const ex = new Float32Array(gw * gh), ux = new Float32Array(gw * gh); for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let v = 255, u = 0; for (let q = Math.max(0, y - 2); q <= Math.min(gh - 1, y + 2); q++) for (let z = Math.max(0, x - 2); z <= Math.min(gw - 1, x + 2); z++) { v = Math.min(v, lo[q * gw + z]); u = Math.max(u, up[q * gw + z]); } ex[y * gw + x] = Math.max(0, v); ux[y * gw + x] = Math.min(255, u); }
-  return { W, H, n, G, S, mask: borderMask(G, W, H), scale: scale || 1, B2, gw, gh, lo: boxBlur(ex, gw, gh, 1), up: boxBlur(ux, gw, gh, 1), av: boxBlur(av, gw, gh, 2) };
+  return { W, H, n, G, S, enPlie: (x, y) => plie[Math.min(bh - 1, y / B | 0) * bw + Math.min(bw - 1, x / B | 0)], mask: borderMask(G, W, H), scale: scale || 1, B2, gw, gh, lo: boxBlur(ex, gw, gh, 1), up: boxBlur(ux, gw, gh, 1), av: boxBlur(av, gw, gh, 2) };
 }
 const SHARP = 1.5;
 function borderMask(G, W, H) {
@@ -789,7 +813,7 @@ function borderMask(G, W, H) {
 }
 // ---------- líneas pálidas largas (tablas, marcos, pautas de cuaderno) ----------
 // Se buscan a media resolución promediando a lo largo: una línea casi invisible punto a punto se ve clara en 100 puntos seguidos.
-function paleLines(G, W, H) {
+function paleLines(G, W, H, enPlie) {
   const w = W >> 1, h = H >> 1, g = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * 2 * W + x * 2; g[y * w + x] = (G[i] + G[i + 1] + G[i + W] + G[i + W + 1]) / 4; }
   const mask = new Uint8Array(w * h), found = [];
   const scan = vert => { const A = vert ? h : w, B = vert ? w : h, sa = vert ? w : 1, sb = vert ? 1 : w, m = new Float32Array(w * h), R = 30, c = new Uint8Array(w * h);
@@ -804,7 +828,8 @@ function paleLines(G, W, H) {
   const pauta = vert => { const L = found.filter(l => l.vert === vert && l.f > .4).sort((p, q) => p.b - q.b), u = []; for (const l of L) if (!u.length || l.b - u[u.length - 1] > 7) u.push(l.b); if (u.length < 12) return false;
     const sp = u.slice(1).map((v, i) => v - u[i]), md = sp.slice().sort((p, q) => p - q)[sp.length >> 1]; return u[u.length - 1] - u[0] > .72 * L[0].B && sp.filter(v => Math.abs(v - md) < md * .2).length > sp.length * .65; };
   const ruled = pauta(false) || pauta(true), min = ruled ? 26 : 100;
-  for (const l of found) if (l.path.length > min) l.path.forEach((yy, q) => { mask[yy * l.sb + (l.a + q) * l.sa] = 1; });
+  const dob = l => { let n = 0; l.path.forEach((yy, q) => { const u = l.a + q, x = l.vert ? yy : u, y = l.vert ? u : yy; if (enPlie && (enPlie(x * 2, y * 2) || enPlie(x * 2 + 7, y * 2 + 7) || enPlie(x * 2 - 7, y * 2 - 7))) n++; }); return n > l.path.length * .4; };
+  for (const l of found) if (l.path.length > min && !dob(l)) l.path.forEach((yy, q) => { mask[yy * l.sb + (l.a + q) * l.sa] = 1; });
   return { mask, w, h, ruled };
 }
 // Tinta tenue: c = cuánto destaca la tinta media de cada zona; r = 0 a 1, si es un trazo flojo de verdad. Cuenta un trazo ancho y tenue; no, las líneas finas ni la pauta de un cuaderno
@@ -812,7 +837,7 @@ function tintaTenue(P) {
   if (P.tenue) return P.tenue; const { W, H, G, mask, B2, gw, gh, av } = P, cm = new Float32Array(gw * gh), nn = new Float32Array(gw * gh); let pau = null, fl = 0;
   for (let y = 0; y < H; y += 2) { const b = (y / B2 | 0) * gw; for (let x = 0; x < W; x += 2) { const j = b + (x / B2 | 0), i = y * W + x; cm[j] += mask[i] ? 250 : G[i]; nn[j]++; } }
   for (let j = 0; j < cm.length; j++) { cm[j] /= nn[j] || 1; const c = 250 - cm[j]; if (c > 12 && c < 60) fl++; }
-  if (fl > cm.length * .13) { const pl = P.pale || (P.pale = paleLines(G, W, H)); if (pl.ruled) { pau = pl; cm.fill(0); nn.fill(0);
+  if (fl > cm.length * .13) { const pl = P.pale || (P.pale = paleLines(G, W, H, P.enPlie)); if (pl.ruled) { pau = pl; cm.fill(0); nn.fill(0);
     for (let y = 0; y < H; y += 2) { const b = (y / B2 | 0) * gw, py = Math.min(pl.h - 1, y >> 1); for (let x = 0; x < W; x += 2) { const j = b + (x / B2 | 0), i = y * W + x, px = Math.min(pl.w - 1, x >> 1); let li = false; for (let v = Math.max(0, py - 2); v <= Math.min(pl.h - 1, py + 2) && !li; v++) for (let u = Math.max(0, px - 2); u <= Math.min(pl.w - 1, px + 2); u++) if (pl.mask[v * pl.w + u]) { li = true; break; } cm[j] += mask[i] || li ? 250 : G[i]; nn[j]++; } }
     for (let j = 0; j < cm.length; j++) cm[j] /= nn[j] || 1; } }
   const c = new Float32Array(gw * gh), r = new Float32Array(gw * gh);
@@ -826,13 +851,13 @@ function tintaTenue(P) {
 function renderImage(P, mode, a) {
   const { W, H, n, G, S, mask } = P, img = new ImageData(W, H), o = img.data, N = W * H;
   if (mode === 'copy') { // blanco y negro: el fondo ya es parejo, así que basta un corte sobre la imagen nítida
-    const { B2, gw, gh, lo, up, av } = P, T = 206 + (a - 55) * .9, tl = new Float32Array(gw * gh);
+    const { B2, gw, gh, lo, up, av } = P, tz = tintaTenue(P), T = 206 + (a - 55) * (a > 55 ? .3 : .9), tl = new Float32Array(gw * gh);
     for (let j = 0; j < tl.length; j++) tl[j] = lo[j] > 212 ? T : Math.max(T, Math.min(224 + (a - 55) * .4, lo[j] + .68 * (250 - lo[j])));
     for (let j = 0; j < tl.length; j++) { const c = up[j] - lo[j], dk = Math.max(0, Math.min(1, (170 - av[j]) / 50)); if (dk && c > 60) tl[j] = tl[j] * (1 - dk) + Math.max(150, lo[j] + .42 * c) * dk; } // letra clara sobre caja oscura
-    { const tn = tintaTenue(P); for (let j = 0; j < tl.length; j++) if (tn.r[j] > .3 && tn.c[j] < 75) tl[j] = Math.max(tl[j], Math.min(236, 250 - tn.c[j] * .5, 246 - 4.2 * tn.ru[j]) + (a - 55) * .1); }
+    { const tn = tz; for (let j = 0; j < tl.length; j++) { if (tn.r[j] > .3 && tn.c[j] < 75) tl[j] = Math.max(tl[j], Math.min(236, 250 - tn.c[j] * .5, 246 - 4.2 * tn.ru[j]) + Math.min(0, a - 55) * .1); if (a > 55) tl[j] = Math.min(tl[j], 231, Math.max(200, 244 - 4.2 * tn.ru[j])); } }
     for (let i = 0, p = 0; i < N; i++, p += 4) { const T = tl[((i / W | 0) / B2 | 0) * gw + ((i % W) / B2 | 0)], g = S[i], v = mask[i] ? 255 : g <= T - 8 ? 0 : g >= T + 8 ? 255 : (g - T + 8) * 15.9; o[p] = o[p + 1] = o[p + 2] = v; o[p + 3] = 255; }
     halftone(o, P);
-    const pl = P.pale || (P.pale = paleLines(G, W, H)), set = (x, y, v, lim) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = y * W + x; if (mask[i] || S[i] < lim) return; o[i * 4] = o[i * 4 + 1] = o[i * 4 + 2] = v; };
+    const pl = P.pale || (P.pale = paleLines(G, W, H, P.enPlie)), set = (x, y, v, lim) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = y * W + x; if (mask[i] || S[i] < lim) return; o[i * 4] = o[i * 4 + 1] = o[i * 4 + 2] = v; };
     // hoja pautada o cuadriculada: la pauta se borra y queda lo escrito. Tablas y marcos: la línea se traza entera, sin cortes
     for (let y = 0; y < pl.h; y++) for (let x = 0; x < pl.w; x++) if (pl.mask[y * pl.w + x]) { const X = x * 2, Y = y * 2; if (pl.ruled) { for (let v = -5; v <= 6; v++) for (let u = -5; u <= 6; u++) set(X + u, Y + v, 255, 118); } else for (let v = 0; v < 3; v++) for (let u = 0; u < 3; u++) set(X + u, Y + v, 0, 0); }
     despeckle(o, S, W, H, P.scale, P.tone, i => tl[((i / W | 0) / B2 | 0) * gw + ((i % W) / B2 | 0)]); return img;

@@ -11,7 +11,7 @@ Toda la app está en [`index.html`](index.html). Se usa desde el navegador y tam
 - **Encuentra el papel** y corrige la perspectiva, también sobre una mesa clara. Si no acierta, se ajustan las esquinas a mano.
 - **Aplana** hojas dobladas o curvadas siguiendo el contorno del papel y los renglones.
 - **Endereza y gira** la página para que el texto quede horizontal y del derecho.
-- **Quita sombras** y deja el fondo blanco.
+- **Quita sombras y la marca de los pliegues** y deja el fondo blanco.
 - **En Fotocopia**, borra la cuadrícula o las líneas del cuaderno, repasa los bordes claros de las tablas y convierte las fotos en trama de puntos.
 - **Escanea por lotes:** se eligen varias fotos y se procesan solas, una tras otra.
 - **Cámara continua:** muestra el contorno de la hoja en directo, avisa si falta luz o hay que acercarse y puede disparar sola en cada hoja.
@@ -81,6 +81,7 @@ Para cambiarlo, edita `wasm/nucleo.c`, ejecuta `wasm/compilar.sh` (necesita clan
 ## Limitaciones conocidas
 
 - El borde de una sombra muy dura puede dejar una línea tenue.
+- Un pliegue interrumpido por fotos o sellos en más de media hoja puede dejar rastro.
 - El PDF contiene imágenes: no se puede buscar ni copiar el texto.
 
 ## Créditos
