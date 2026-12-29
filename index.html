@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Escáner fotocopia</title>
+<meta name="description" content="Convierte fotos de documentos en páginas limpias y las guarda en un PDF.">
+<meta name="theme-color" content="#1c1e22">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-apple-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
 <style>
@@ -58,6 +63,10 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Archivo,sans-serif;letter-spacing:-.025em;
 .acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .acts .btn{min-height:54px;font-size:16px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.inst{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;text-align:left;font-size:15px}
+.inst[hidden],.inst [hidden]{display:none}
+.inst b{display:block}.inst p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.inst button{width:100%;margin-top:10px}
 .tips{font-size:14px;color:var(--mute);margin:18px 0 0}
 /* documento */
 .doc{flex:1;overflow:auto;padding:16px max(4vw,14px)}
@@ -128,6 +137,11 @@ h1{font:800 clamp(30px,6vw,42px)/1.05 Archivo,sans-serif;letter-spacing:-.025em;
       </div>
       <label class="chk" style="justify-content:center;margin-top:10px"><input type="checkbox" class="rev">Revisar cada foto antes de añadirla</label>
       <p class="tips">Mejor resultado: el documento sobre una mesa oscura, buena luz y sin flash.</p>
+      <div class="inst" id="inst" hidden>
+        <b>Instalar en este dispositivo</b>
+        <p id="instTxt"></p>
+        <button id="bInst" hidden>Instalar</button>
+      </div>
     </div></div>
   </section>
 
@@ -1035,6 +1049,26 @@ $('#bPdf').onclick = async () => {
   saveFile('escaneo-' + stamp + '.pdf', await makePdf(ok));
 };
 syncSet(); updCount();
+
+// ---------- instalar como app (solo desde la web; no en claude.ai ni abriendo el archivo) ----------
+const instalable = location.protocol === 'https:' || location.hostname === 'localhost';
+if (instalable && window.self === window.top && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const box = $('#inst'), btn = $('#bInst'), txt = $('#instTxt'), dentro = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), movil = /Android/.test(navigator.userAgent);
+  let aviso = null;
+  const pinta = () => {
+    btn.hidden = !aviso;
+    txt.textContent = aviso ? 'Se abre desde su propio icono y funciona sin conexión.'
+      : ios ? 'En Safari, toca Compartir y elige «Añadir a pantalla de inicio».'
+      : movil ? 'Abre el menú ⋮ del navegador y elige «Instalar aplicación» o «Añadir a pantalla de inicio».'
+      : 'En Chrome, Edge o Brave, pulsa el icono de instalar de la barra de direcciones.';
+  };
+  if (!dentro) { pinta(); box.hidden = false; }
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); aviso = e; pinta(); box.hidden = false; });
+  addEventListener('appinstalled', () => { aviso = null; box.hidden = true; toast('App instalada'); });
+  btn.onclick = async () => { if (!aviso) return; const a = aviso; aviso = null; a.prompt(); try { await a.userChoice; } catch (e) {} pinta(); };
+}
 }
 
 </script>

@@ -2,7 +2,7 @@
 
 App web para convertir fotos de documentos en páginas limpias, como una fotocopia, y guardarlas en un PDF. Está pensada para usarla desde el móvil.
 
-Es un solo archivo, [`index.html`](index.html), sin instalación ni servidor.
+Toda la app está en [`index.html`](index.html). Se usa desde el navegador y también se puede instalar.
 
 ## Qué hace
 
@@ -30,6 +30,18 @@ Las páginas se pierden al cerrar la pestaña, así que guarda el PDF antes de s
 
 En **Ajustes** se elige la calidad (300 o 200 ppp en A4), si los folios se ajustan a la proporción A4 y si se revisa cada foto antes de añadirla.
 
+## Instalarla
+
+Desde la web, la app se puede instalar en el móvil o en el ordenador. Se abre con su propio icono y, tras la primera visita, funciona sin conexión.
+
+- **Android (Chrome, Brave, Edge):** pulsa **Instalar** en la pantalla de inicio de la app. Si no aparece el botón, usa el menú ⋮ → **Instalar aplicación** o **Añadir a pantalla de inicio**.
+- **iPhone y iPad:** en Safari, **Compartir → Añadir a pantalla de inicio**.
+- **Windows, macOS y Linux (Chrome, Brave, Edge):** pulsa **Instalar** o el icono de instalar de la barra de direcciones.
+
+Las mejoras llegan solas al abrirla con conexión. Para quitarla, se desinstala como cualquier otra app.
+
+También se puede usar sin instalar: descarga `index.html` y ábrelo con el navegador.
+
 ## Consejos para la foto
 
 - Haz que se vean los cuatro bordes de la hoja.
@@ -38,11 +50,20 @@ En **Ajustes** se elige la calidad (300 o 200 ppp en A4), si los folios se ajust
 
 ## Privacidad
 
-Las fotos se procesan en el propio dispositivo y no se envían a ningún sitio. La página sí descarga de internet la tipografía (Google Fonts) y un detector de bordes opcional (jsDelivr). Sin conexión funciona igual, con el detector propio.
+Las fotos se procesan en el propio dispositivo y no se envían a ningún sitio. La página sí descarga de internet la tipografía (Google Fonts) y un detector de bordes opcional (jsDelivr). Una vez descargados, quedan guardados para usarlos sin conexión; si faltan, la app funciona igual con su propio detector.
 
 ## Publicarla con GitHub Pages
 
 En **Settings → Pages**, elige **Deploy from a branch**, la rama `main` y la carpeta `/ (root)`. Al cabo de unos minutos estará en `https://sgalsant.github.io/escaner/`.
+
+## Archivos
+
+| Archivo | Contenido |
+|---|---|
+| `index.html` | La app completa |
+| `manifest.webmanifest` | Nombre, colores e iconos para instalarla |
+| `sw.js` | Copia local para funcionar sin conexión |
+| `iconos/` | Iconos de la app |
 
 ## Limitaciones conocidas
 
