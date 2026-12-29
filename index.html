@@ -678,8 +678,12 @@ function paperLight(d, W, H, pD) {
   for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let v = 0; for (let z = Math.max(0, x - RB); z <= Math.min(bw - 1, x + RB); z++) v = Math.max(v, Lm[y * bw + z]); tm[y * bw + x] = v; }
   for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let v = 0; for (let z = Math.max(0, y - RB); z <= Math.min(bh - 1, y + RB); z++) v = Math.max(v, tm[z * bw + x]); hi[y * bw + x] = v; }
   let c0 = 0, c1 = 0, c2 = 0; for (let i = 0; i < nb; i++) if (Lm[i] > paper * .85) { c0 += m[0][i]; c1 += m[1][i]; c2 += m[2][i]; }
-  for (let i = 0; i < nb; i++) { const a = m[0][i] / c0, b = m[1][i] / c1, c = m[2][i] / c2, tint = Math.max(a, b, c) / Math.max(1e-9, Math.min(a, b, c)), r = hi[i] / Math.max(1, Lm[i]);
-    bar[i] = r > 1.28 || tint > 1.32 || Lm[i] < paper * .16 ? 1 : 0; soft[i] = r > 1.16 ? 1 : 0; }
+  // color de cada celda (rojo y azul frente a verde), suavizado; una caja, un subrayado o una foto cambian de color de golpe; una sombra, poco a poco
+  const tr = new Float32Array(nb), tb = new Float32Array(nb); for (let i = 0; i < nb; i++) { const g = m[1][i] + 4; tr[i] = Math.log((m[0][i] + 4) / g); tb[i] = Math.log((m[2][i] + 4) / g); }
+  const sr = boxBlur(tr, bw, bh, 1), sb = boxBlur(tb, bw, bh, 1), RT = 4;
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const i = y * bw + x, r = hi[i] / Math.max(1, Lm[i]); let dt = 0;
+    for (const j of [x >= RT ? i - RT : -1, x < bw - RT ? i + RT : -1, y >= RT ? i - RT * bw : -1, y < bh - RT ? i + RT * bw : -1]) if (j >= 0) { const a = sr[i] - sr[j], b = sb[i] - sb[j]; const v = Math.max(Math.abs(a), Math.abs(b), Math.abs(a - b)); if (v > dt) dt = v; }
+    bar[i] = r > 1.28 || dt > .2 || Lm[i] < paper * .1 ? 1 : 0; soft[i] = r > 1.16 ? 1 : 0; }
   const grow = (seeds) => { let a = 0, b = 0; for (const i of seeds) { st[i] = 1; q[b++] = i; }
     while (a < b) { const i = q[a++], x = i % bw, l = 0;
       if (x > 0) b = tryAdd(i - 1, l, b); if (x < bw - 1) b = tryAdd(i + 1, l, b); if (i >= bw) b = tryAdd(i - bw, l, b); if (i + bw < nb) b = tryAdd(i + bw, l, b); } };
@@ -699,9 +703,11 @@ function paperLight(d, W, H, pD) {
     const cells = Array.from(q.subarray(0, f.n)), v = cells.map(i => Lm[i]).sort((a, b) => a - b), top75 = v[Math.floor(v.length * .75)];
     let r = 0, g = 0, b = 0; for (const i of cells) if (Lm[i] > top75 * .85) { r += m[0][i]; g += m[1][i]; b += m[2][i]; }
     const t = [r / pr, g / pg, b / pb], tint = Math.max(...t) / Math.min(...t);
-    if (top75 > paper * .26 && tint < 1.5 && (f.edge > Math.min(bw, bh) * .06 || f.n > nb * .14)) grow(cells.filter(i => Lm[i] > top75 * .85 && !bar[i])); }
+    const med = t => { const a = Float32Array.from(cells, i => t[i]).sort(); return a[a.length >> 1]; }, mr = med(sr), mb = med(sb), papel = i => Math.abs(sr[i] - mr) < .14 && Math.abs(sb[i] - mb) < .14; let np = 0; for (const i of cells) if (papel(i)) np++;
+    if (np < cells.length * .45) continue;
+    if (top75 > paper * .26 && tint < 1.7 && (f.edge > Math.min(bw, bh) * .06 || f.n > nb * .14)) grow(cells.filter(i => Lm[i] > top75 * .85 && !bar[i] && papel(i))); }
   // penumbra: entre papel iluminado y papel en sombra el salto es de luz, no de tinta; ahí vale la luz medida (borrando los trazos)
-  { const mm = (a, R, f) => { const sg = f === Math.max ? 1 : -1, w = wx && wTry(() => { if (!pW) { pW = [wAlloc(nb * 4), wAlloc(nb * 4), wAlloc(nb * 4)]; } wF32(pW[0], nb).set(a); wx.ventana(pW[0], pW[1], pW[2], bw, bh, R, sg); return wF32(pW[1], nb).slice(); }); if (w) return w;
+  let mmF; { const mm = mmF = (a, R, f) => { const sg = f === Math.max ? 1 : -1, w = wx && wTry(() => { if (!pW) { pW = [wAlloc(nb * 4), wAlloc(nb * 4), wAlloc(nb * 4)]; } wF32(pW[0], nb).set(a); wx.ventana(pW[0], pW[1], pW[2], bw, bh, R, sg); return wF32(pW[1], nb).slice(); }); if (w) return w;
       const t = new Float32Array(nb), o = new Float32Array(nb), z0 = f === Math.max ? -1 : 1e9;
       for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let v = z0; for (let z = Math.max(0, x - R); z <= Math.min(bw - 1, x + R); z++) v = f(v, a[y * bw + z]); t[y * bw + x] = v; }
       for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let v = z0; for (let z = Math.max(0, y - R); z <= Math.min(bh - 1, y + R); z++) v = f(v, t[z * bw + x]); o[y * bw + x] = v; } return o; };
@@ -710,7 +716,12 @@ function paperLight(d, W, H, pD) {
     for (const i of pen) { st[i] = 1; soft[i] = 0; for (let k = 0; k < 3; k++) m[k][i] = cl[k][i]; }
     // hendidura estrecha (menos de unos 7 mm) más oscura que el papel que la rodea: es tinta, y el fondo se toma de alrededor. Un pliegue es neutro y suave: se le pide más
     const pn = new Uint8Array(nb); for (const i of pen) pn[i] = 1; const c5 = m.map(a => mm(mm(a, 6, Math.max), 6, Math.min));
-    for (let i = 0; i < nb; i++) { if (!st[i] || soft[i] || pn[i]) continue; const a = c5[0][i] / Math.max(1, m[0][i]), b = c5[1][i] / Math.max(1, m[1][i]), c = c5[2][i] / Math.max(1, m[2][i]), hd = a * .299 + b * .587 + c * .114; if (hd > (Math.max(a, b, c) / Math.min(a, b, c) > 1.035 ? 1.045 : 1.1)) soft[i] = 1; } }
+    for (let i = 0; i < nb; i++) { if (!st[i] || soft[i] || pn[i]) continue; const a = c5[0][i] / Math.max(1, m[0][i]), b = c5[1][i] / Math.max(1, m[1][i]), c = c5[2][i] / Math.max(1, m[2][i]), hd = a * .299 + b * .587 + c * .114; if (hd > (Math.max(a, b, c) / Math.min(a, b, c) > 1.035 ? 1.045 : 1.1)) soft[i] = 1; }
+    // el papel que asoma junto a las letras (media de unos 9 mm) vale como fondo si su luz y su color están entre los del papel ya reconocido alrededor
+    const RV = 12, pe = Float32Array.from(Lm, (v, i) => v * 1.1 > hi[i] ? 1 : 0), sv = a => boxBlur(boxBlur(a, bw, bh, 3), bw, bh, 3), pw = sv(pe), c6 = m.map(a => { const v = sv(a.map((z, i) => z * pe[i])); for (let i = 0; i < nb; i++) v[i] = pw[i] > .02 ? v[i] / pw[i] : -99; return v; }), val = f => { const a = new Float32Array(nb), b = new Float32Array(nb); for (let i = 0; i < nb; i++) if (st[i] && !soft[i]) a[i] = b[i] = f(i); else { a[i] = -1; b[i] = 1e9; } return [mm(a, RV, Math.max), mm(b, RV, Math.min)]; };
+    const rg = val(i => (m[0][i] + 4) / (m[1][i] + 4)), bg = val(i => (m[2][i] + 4) / (m[1][i] + 4)), gg = val(i => m[1][i]), ok = [];
+    for (let i = 0; i < nb; i++) { if (st[i] && !soft[i] || gg[0][i] < 0) continue; const R = c6[0][i], G = c6[1][i], B = c6[2][i], a = (R + 4) / (G + 4), b = (B + 4) / (G + 4); if (G > gg[1][i] * .84 && G < gg[0][i] * 1.08 && a > rg[1][i] * .93 && a < rg[0][i] * 1.07 && b > bg[1][i] * .93 && b < bg[0][i] * 1.07) ok.push(i); }
+    for (const i of ok) { st[i] = 1; soft[i] = 0; for (let k = 0; k < 3; k++) m[k][i] = c6[k][i]; } }
   // relleno suave de lo que no es papel (pirámide)
   const ch = m.map(a => { const w = new Float32Array(nb), v = new Float32Array(nb); for (let i = 0; i < nb; i++) if (st[i] && !soft[i]) { w[i] = 1; v[i] = a[i]; }
     const lv = [{ v, w, W: bw, H: bh }];
@@ -724,6 +735,8 @@ function paperLight(d, W, H, pD) {
         const up = (u.v[y0 * u.W + x0] * (1 - fx) + u.v[y0 * u.W + x1] * fx) * (1 - fy) + (u.v[y1 * u.W + x0] * (1 - fx) + u.v[y1 * u.W + x1] * fx) * fy;
         p.v[i] = p.v[i] + (1 - p.w[i]) * up; } }
     return boxBlur(boxBlur(lv[0].v, bw, bh, 1), bw, bh, 1); });
+  {
+    for (const c of ch) { const s = boxBlur(c, bw, bh, 1), o = boxBlur(mmF(mmF(s, 9, Math.min), 9, Math.max), bw, bh, 3); for (let i = 0; i < nb; i++) c[i] = Math.min(c[i], o[i] * 1.015); } }
   return { ch, B, bw, bh };
 }
 function prepData(c, scale) {
@@ -804,7 +817,11 @@ function tintaTenue(P) {
     for (let j = 0; j < cm.length; j++) cm[j] /= nn[j] || 1; } }
   const c = new Float32Array(gw * gh), r = new Float32Array(gw * gh);
   for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let v = 250; for (let q = Math.max(0, y - 2); q <= Math.min(gh - 1, y + 2); q++) for (let z = Math.max(0, x - 2); z <= Math.min(gw - 1, x + 2); z++) v = Math.min(v, cm[q * gw + z]); const j = y * gw + x; c[j] = 250 - v; r[j] = Math.max(0, Math.min(1, (c[j] - 20) / 12)) * Math.max(0, Math.min(1, (av[j] - 178) / 26)); }
-  return P.tenue = { c, r, pau };
+  const S = P.S, e1 = new Float32Array(gw * gh), e2 = new Float32Array(gw * gh), z = new Float32Array(gw * gh); // desviación en las celdas sin tinta, extendida a las vecinas
+  for (let y = 0; y < H; y += 3) { const b = (y / B2 | 0) * gw; for (let x = 0; x < W; x += 3) { const j = b + (x / B2 | 0), v = S[y * W + x]; e1[j] += v; e2[j] += v * v; z[j]++; } }
+  const w = new Float32Array(gw * gh), sg = new Float32Array(gw * gh); for (let j = 0; j < w.length; j++) { const m = e1[j] / (z[j] || 1), sd = Math.sqrt(Math.max(0, e2[j] / (z[j] || 1) - m * m)); if (m > 234 && sd < 16 && z[j] > 3) { w[j] = 1; sg[j] = sd; } }
+  const wa = boxBlur(boxBlur(w, gw, gh, 5), gw, gh, 5), sa = boxBlur(boxBlur(sg, gw, gh, 5), gw, gh, 5), ru = new Float32Array(gw * gh); for (let j = 0; j < ru.length; j++) ru[j] = wa[j] > .01 ? sa[j] / wa[j] : 3;
+  return P.tenue = { c, r, pau, ru };
 }
 function renderImage(P, mode, a) {
   const { W, H, n, G, S, mask } = P, img = new ImageData(W, H), o = img.data, N = W * H;
@@ -812,7 +829,7 @@ function renderImage(P, mode, a) {
     const { B2, gw, gh, lo, up, av } = P, T = 206 + (a - 55) * .9, tl = new Float32Array(gw * gh);
     for (let j = 0; j < tl.length; j++) tl[j] = lo[j] > 212 ? T : Math.max(T, Math.min(224 + (a - 55) * .4, lo[j] + .68 * (250 - lo[j])));
     for (let j = 0; j < tl.length; j++) { const c = up[j] - lo[j], dk = Math.max(0, Math.min(1, (170 - av[j]) / 50)); if (dk && c > 60) tl[j] = tl[j] * (1 - dk) + Math.max(150, lo[j] + .42 * c) * dk; } // letra clara sobre caja oscura
-    { const tn = tintaTenue(P); for (let j = 0; j < tl.length; j++) if (tn.r[j] > .3 && tn.c[j] < 75) tl[j] = Math.max(tl[j], Math.min(236, 250 - tn.c[j] * .5) + (a - 55) * .1); }
+    { const tn = tintaTenue(P); for (let j = 0; j < tl.length; j++) if (tn.r[j] > .3 && tn.c[j] < 75) tl[j] = Math.max(tl[j], Math.min(236, 250 - tn.c[j] * .5, 246 - 4.2 * tn.ru[j]) + (a - 55) * .1); }
     for (let i = 0, p = 0; i < N; i++, p += 4) { const T = tl[((i / W | 0) / B2 | 0) * gw + ((i % W) / B2 | 0)], g = S[i], v = mask[i] ? 255 : g <= T - 8 ? 0 : g >= T + 8 ? 255 : (g - T + 8) * 15.9; o[p] = o[p + 1] = o[p + 2] = v; o[p + 3] = 255; }
     halftone(o, P);
     const pl = P.pale || (P.pale = paleLines(G, W, H)), set = (x, y, v, lim) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = y * W + x; if (mask[i] || S[i] < lim) return; o[i * 4] = o[i * 4 + 1] = o[i * 4 + 2] = v; };
@@ -827,11 +844,11 @@ function renderImage(P, mode, a) {
   const { B2, gw, gh, lo, av } = P, km = new Float32Array(gw * gh), tope = 1 + 1.5 * Math.min(1.4, a / 55) * (mode === 'color' ? 1 : 0); // solo en Color. lo: la tinta más oscura de cada zona. Solo trazos sobre papel: ni barras y cajas de color, ni la pauta de un cuaderno
   for (let j = 0; j < km.length; j++) { const c = 250 - lo[j], real = Math.max(0, Math.min(1, (c - 55) / 30)) * Math.max(0, Math.min(1, (P.av[j] - 178) / 26)); km[j] = 1 + (Math.max(1, Math.min(tope, 215 / Math.max(1, c))) - 1) * real; }
   const tn = tintaTenue(P); pau = tn.pau; { const tp = 1 + (mode === 'color' ? 1.5 : 1.1) * Math.min(1.4, a / 55), k2 = new Float32Array(gw * gh); for (let j = 0; j < k2.length; j++) k2[j] = 1 + (Math.max(1, Math.min(tp, 150 / Math.max(1, tn.c[j]))) - 1) * tn.r[j]; const s2 = boxBlur(k2, gw, gh, 1); for (let j = 0; j < km.length; j++) km[j] = Math.max(km[j], s2[j]); }
-  const xa = new Int32Array(W), xf = new Float32Array(W); for (let x = 0; x < W; x++) { const g = Math.min(gw - 1, Math.max(0, (x + .5) / B2 - .5)); xa[x] = g; xf[x] = g - xa[x]; } const fila = new Float32Array(gw + 1);
+  const xa = new Int32Array(W), xf = new Float32Array(W); for (let x = 0; x < W; x++) { const g = Math.min(gw - 1, Math.max(0, (x + .5) / B2 - .5)); xa[x] = g; xf[x] = g - xa[x]; } const fila = new Float32Array(gw + 1), ruf = new Float32Array(gw);
   for (let i = 0, p = 0; i < N; i++, p += 4) {
-    const x = i % W; if (!x) { const g = Math.min(gh - 1, Math.max(0, ((i / W) + .5) / B2 - .5)), y0 = g | 0, y1 = Math.min(gh - 1, y0 + 1), f = g - y0; for (let q = 0; q < gw; q++) fila[q] = km[y0 * gw + q] * (1 - f) + km[y1 * gw + q] * f; fila[gw] = fila[gw - 1]; }
+    const x = i % W; if (!x) { const g = Math.min(gh - 1, Math.max(0, ((i / W) + .5) / B2 - .5)), y0 = g | 0, y1 = Math.min(gh - 1, y0 + 1), f = g - y0; for (let q = 0; q < gw; q++) fila[q] = km[y0 * gw + q] * (1 - f) + km[y1 * gw + q] * f; fila[gw] = fila[gw - 1]; const by = ((i / W | 0) / B2 | 0) * gw; for (let q = 0; q < gw; q++) ruf[q] = tn.ru[by + q]; }
     o[p + 3] = 255; if (mask[i]) { o[p] = o[p + 1] = o[p + 2] = 255; continue; }
-    let k = fila[xa[x]] * (1 - xf[x]) + fila[xa[x] + 1] * xf[x], v = S[i]; const pw_ = G[i]; { const p0 = k > 1.5 ? 236 : 224; if (pw_ > p0 && v < pw_) v += (pw_ - v) * Math.min(1, (pw_ - p0) / 12); } let kc = 1; if (pau) { const Y = (i / W | 0) >> 1, X = x >> 1, pw = pau.w, ph = pau.h, pm = pau.mask; let li = 0; for (let u = -2; u < 3 && !li; u++) li = (X + u >= 0 && X + u < pw && Y < ph ? pm[Y * pw + X + u] : 0) || (Y + u >= 0 && Y + u < ph && X < pw ? pm[(Y + u) * pw + X] : 0); if (li) k = 1; } // lo que en la foto ya es papel, el enfoque no lo ensucia
+    let k = fila[xa[x]] * (1 - xf[x]) + fila[xa[x] + 1] * xf[x], v = S[i]; const pw_ = G[i]; { const p0 = Math.max(196, Math.min(k > 1.5 ? 236 : 224, 247 - 3.6 * ruf[(x / B2) | 0])); if (pw_ > p0 && v < pw_) v += (pw_ - v) * Math.min(1, (pw_ - p0) / 12); } let kc = 1; if (pau) { const Y = (i / W | 0) >> 1, X = x >> 1, pw = pau.w, ph = pau.h, pm = pau.mask; let li = 0; for (let u = -2; u < 3 && !li; u++) li = (X + u >= 0 && X + u < pw && Y < ph ? pm[Y * pw + X + u] : 0) || (Y + u >= 0 && Y + u < ph && X < pw ? pm[(Y + u) * pw + X] : 0); if (li) k = 1; } // lo que en la foto ya es papel, el enfoque no lo ensucia
     if (k > 1.02) { const d = 250 - v; if (d > 10) { const r = n[i * 4], g = n[i * 4 + 1], b = n[i * 4 + 2], cr = Math.max(r, g, b) - Math.min(r, g, b); kc = 1 + (k - 1) * Math.min(1, (d - 10) / 26) * Math.max(0, Math.min(1, (135 - cr) / 50)); v = 250 - d * kc; } } // los colores vivos no se oscurecen
     if (mode === 'color') { const s = v, g = G[i], q0 = n[i * 4], q1 = n[i * 4 + 1], q2 = n[i * 4 + 2], cr = Math.max(q0, q1, q2) - Math.min(q0, q1, q2), sat = 1.35 * Math.min(1.9, kc) * Math.max(0, Math.min(1, (cr - 9) / 20)); o[p] = tone[cl(s + (n[i * 4] - g) * sat)]; o[p + 1] = tone[cl(s + (n[i * 4 + 1] - g) * sat)]; o[p + 2] = tone[cl(s + (n[i * 4 + 2] - g) * sat)]; }
     else o[p] = o[p + 1] = o[p + 2] = tone[cl(v)];

@@ -80,7 +80,7 @@ Para cambiarlo, edita `wasm/nucleo.c`, ejecuta `wasm/compilar.sh` (necesita clan
 
 ## Limitaciones conocidas
 
-- Una sombra muy dura que cruce una caja negra puede dejar un hueco blanco.
+- El borde de una sombra muy dura puede dejar una línea tenue.
 - El PDF contiene imágenes: no se puede buscar ni copiar el texto.
 
 ## Créditos
