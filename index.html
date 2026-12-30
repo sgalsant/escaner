@@ -523,13 +523,13 @@ function renderSheet(src, sd, m, size, skew, rot, bend, cubic, fill) {
   const { W: Wb, H: Hb } = size, a = skew * Math.PI / 180, big = Math.abs(skew) > 3, ca = Math.cos(a), sa = Math.sin(a);
   const Ws = big ? Math.round(Math.abs(Wb * ca) + Math.abs(Hb * sa)) : Wb, Hs = big ? Math.round(Math.abs(Wb * sa) + Math.abs(Hb * ca)) : Hb;
   const W = rot & 1 ? Hs : Ws, H = rot & 1 ? Ws : Hs, sw = src.width, sh = src.height;
-  const tol = big ? .001 : .02, st = Math.max(W, H) > 1600 && !big ? 16 : 8, gw = Math.ceil(W / st) + 2, gh = Math.ceil(H / st) + 2, U = new Float32Array(gw * gh), V = new Float32Array(gw * gh), O = new Uint8Array(gw * gh);
+  const tol = big || bend ? .0012 : .02, st = Math.max(W, H) > 1600 && !big ? 16 : 8, gw = Math.ceil(W / st) + 2, gh = Math.ceil(H / st) + 2, U = new Float32Array(gw * gh), V = new Float32Array(gw * gh), O = new Uint8Array(gw * gh);
   for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
     let x = gx * st + .5, y = gy * st + .5; if (bend) y += bend(x / W, y / H) * H;
     if (rot === 1) [x, y] = [y, Hs - x]; else if (rot === 2) [x, y] = [Ws - x, Hs - y]; else if (rot === 3) [x, y] = [Ws - y, x];
     const dx = x - Ws / 2, dy = y - Hs / 2, s = (Wb / 2 + ca * dx - sa * dy) / Wb, t = (Hb / 2 + sa * dx + ca * dy) / Hb;
     const p = m.f(Math.min(1, Math.max(0, s)), Math.min(1, Math.max(0, t))), i = gy * gw + gx;
-    U[i] = p[0] - .5; V[i] = p[1] - .5; O[i] = s < -tol || t < -tol || s > 1 + tol || t > 1 + tol ? 1 : 0;
+    U[i] = p[0] - .5; V[i] = p[1] - .5; O[i] = s < -tol || t < -tol || s > 1 + tol || t > 1 + tol || p[0] < -2 || p[1] < -2 || p[0] > sw + 2 || p[1] > sh + 2 ? 1 : 0;
   }
   const out = new ImageData(W, H), o = out.data, fc = fill || [255, 255, 255];
   const fast = wTry(() => { wx.inicio(); const pS = wPut(sd), pU = wPut(U), pV = wPut(V), pO = wPut(O), pD = wAlloc(W * H * 4);
@@ -547,7 +547,7 @@ function renderSheet(src, sd, m, size, skew, rot, bend, cubic, fill) {
         o[p] = r; o[p + 1] = g; o[p + 2] = b; }
       else { const q = (y0 * sw + x0) * 4, z = q + sw * 4; for (let c = 0; c < 3; c++) o[p + c] = (sd[q + c] * (1 - ax) + sd[q + 4 + c] * ax) * (1 - ay) + (sd[z + c] * (1 - ax) + sd[z + 4 + c] * ax) * ay; }
     } }
-  const c = mk(W, H); c.getContext('2d').putImageData(out, 0, 0); c.px = o; return c;
+  const c = mk(W, H); c.getContext('2d').putImageData(out, 0, 0); c.px = o; if (fill && O.some(v => v)) c.falta = fc.map(Math.round); return c;
 }
 // Página completa: mide inclinación, orientación y ondas en pequeño y después muestrea la foto una sola vez a tamaño final.
 function buildPage(src, sd, sh, opt) {
@@ -563,7 +563,9 @@ function buildPage(src, sd, sh, opt) {
   let rot = opt.rot == null ? orient(c, 'axis') : opt.rot, bend = null; if (rot) c = low(skew, rot, null);
   let b1 = opt.lines || opt.rot == null ? textBend(c, 14) : null, c1 = b1 ? low(skew, rot, b1) : c;
   if (opt.rot == null && orient(c1, 'flip')) { rot += 2; c1 = half(c1); if (b1) { const b = b1; b1 = (x, y) => -b(1 - x, 1 - y); } } // del revés: se da la vuelta a lo ya calculado
-  if (opt.lines && b1) { const b2 = textBend(c1, 22); bend = b2 ? (x, y) => { const d = b2(x, y); return d + b1(x, y + d); } : b1; }
+  if (opt.lines) { const suma = (n, b) => (x, y) => { const d = n(x, y); return d + b(x, y + d); }, p1 = planchaRenglones(low(skew, rot, null));
+    if (p1) { const p2 = planchaRenglones(low(skew, rot, p1)); bend = p2 ? suma(p2, p1) : p1; }
+    else if (b1) { const b2 = textBend(c1, 22); bend = b2 ? suma(b2, b1) : b1; } } // muy pocos renglones que seguir: método por franjas
   return { canvas: renderSheet(src, sd, m, size, skew, rot, bend, true, fill), skew, rot, scale: size.k };
 }
 function paperColor(c) {
@@ -677,6 +679,34 @@ function textBend(src, K, sm) {
   return (x, y) => { const u = Math.min(S - 1, Math.max(0, x * S - .5)), v = Math.min(K - 1, Math.max(0, y * K - .5)), i = Math.min(S - 2, u | 0), q = Math.min(K - 2, v | 0), fx = u - i, fy = v - q;
     return ((Gs[q][i] * (1 - fx) + Gs[q][i + 1] * fx) * (1 - fy) + (Gs[q + 1][i] * (1 - fx) + Gs[q + 1][i + 1] * fx) * fy) / h; };
 }
+function planchaRenglones(src, dbg) {
+  const { ink, w, h } = inkMap(src, 1000); { const den = boxBlur(ink.map(v => v ? 1 : 0), w, h, 9); for (let i = 0; i < ink.length; i++) if (den[i] > .62) ink[i] = 0; } // fuera fotos y cajas macizas
+  const hz = difuminaX(ink.map(v => Math.min(v, .7)), w, h, 24), t = new Float32Array(w * h); // cada renglón queda como una cresta horizontal
+  for (let r = 0; r < 2; r++) { const a = r ? t.slice() : hz; for (let x = 0; x < w; x++) { let s = 0; for (let y = -4; y < h; y++) { if (y + 4 < h) s += a[(y + 4) * w + x]; if (y - 5 >= 0) s -= a[(y - 5) * w + x]; if (y >= 0) t[y * w + x] = s / 9; } } }
+  const ST = 6, act = [], cad = []; let mx = []; for (let i = 0; i < t.length; i += 37) if (t[i] > .004) mx.push(t[i]); if (mx.length < 50) return null; mx.sort((a, b) => a - b); const umb = mx[Math.floor(mx.length * .9)] * .06;
+  for (let x = ST; x < w - ST; x += ST) { const pk = []; for (let y = 3; y < h - 3; y++) { const v = t[y * w + x], a = t[(y - 1) * w + x], b = t[(y + 1) * w + x]; if (v > umb && v > a && v >= b) { const d = a - 2 * v + b; pk.push({ y: y + (d < 0 ? .5 * (a - b) / d : 0), v, c: null }); } }
+    for (const c of act) { const u = c.p[c.p.length - 1], n = (x - u[0]) / ST, m = c.p.length > 6 ? (u[1] - c.p[c.p.length - 7][1]) / (u[0] - c.p[c.p.length - 7][0]) * (x - u[0]) : 0; let bd = 1.6 + n * .5, b = null; for (const q of pk) { const d = Math.abs(q.y - u[1] - m * .7); if (d < bd) { bd = d; b = q; } } if (b && (!b.c || bd < b.d)) { if (b.c) b.c.sig = null; b.c = c; b.d = bd; c.sig = b; } else c.sig = null; }
+    for (let i = act.length - 1; i >= 0; i--) { const c = act[i]; if (c.sig) c.p.push([x, c.sig.y]); else if (x - c.p[c.p.length - 1][0] > ST * 5) { cad.push(c); act.splice(i, 1); } }
+    for (const q of pk) if (!q.c) act.push({ p: [[x, q.y]] }); }
+  cad.push(...act); const L = cad.map(c => c.p).filter(p => p.length >= 14 && Math.abs((p[p.length - 1][1] - p[0][1]) / (p[p.length - 1][0] - p[0][0])) < .2); if (L.length < 3) return null; if (dbg) dbg.L = L;
+  // incógnitas: desplazamiento vertical en una malla y la altura final de cada renglón. Mínimos cuadrados con suavidad; lo que no cuadra con sus vecinos pesa poco
+  const gx = 26, gy = 36, NG = gx * gy, NU = NG + L.length, sx = (gx - 1) / (w - 1), sy = (gy - 1) / (h - 1), F = [];
+  L.forEach((p, j) => { let ru = 0, rn = 0; for (let i = 5; i < p.length - 5; i++) { ru += Math.min(8, Math.abs(p[i - 5][1] - 2 * p[i][1] + p[i + 5][1])); rn++; } const pe = Math.min(1, p.length * ST / 260) / (1 + (ru / Math.max(1, rn) / 1.6) ** 4); /* una firma o un círculo suben y bajan mucho más que un renglón */ for (const [x, y] of p) { const u = x * sx, v = y * sy, i = Math.min(gx - 2, u | 0), q = Math.min(gy - 2, v | 0), a = u - i, b = v - q, n = q * gx + i; F.push({ n, c: [(1 - a) * (1 - b), a * (1 - b), (1 - a) * b, a * b], j: NG + j, y, pe, w: pe }); } });
+  const LX = .8, LY = .8, L1 = .12, L0 = .03, X = new Float64Array(NU); L.forEach((p, j) => { X[NG + j] = p.reduce((s, q) => s + q[1], 0) / p.length; });
+  const mult = (z, o) => { o.fill(0); for (const f of F) { const n = f.n, c = f.c, r = (z[n] * c[0] + z[n + 1] * c[1] + z[n + gx] * c[2] + z[n + gx + 1] * c[3] - z[f.j]) * f.w; o[n] += r * c[0]; o[n + 1] += r * c[1]; o[n + gx] += r * c[2]; o[n + gx + 1] += r * c[3]; o[f.j] -= r; }
+    for (let q = 0; q < gy; q++) for (let i = 0; i < gx; i++) { const n = q * gx + i; o[n] += L0 * L0 * z[n]; if (i > 0 && i < gx - 1) { const r = (z[n - 1] - 2 * z[n] + z[n + 1]) * LX * LX; o[n - 1] += r; o[n] -= 2 * r; o[n + 1] += r; } if (q > 0 && q < gy - 1) { const r = (z[n - gx] - 2 * z[n] + z[n + gx]) * LY * LY; o[n - gx] += r; o[n] -= 2 * r; o[n + gx] += r; }
+      if (i < gx - 1) { const r = (z[n + 1] - z[n]) * L1 * L1; o[n + 1] += r; o[n] -= r; } if (q < gy - 1) { const r = (z[n + gx] - z[n]) * L1 * L1; o[n + gx] += r; o[n] -= r; } } };
+  const res = f => X[f.n] * f.c[0] + X[f.n + 1] * f.c[1] + X[f.n + gx] * f.c[2] + X[f.n + gx + 1] * f.c[3] + f.y - X[f.j], rms = () => { let s = 0, n = 0; for (const f of F) { s += f.pe * Math.min(9, res(f) ** 2); n += f.pe; } return Math.sqrt(s / n); }, r0 = rms();
+  const R = new Float64Array(NU), Pp = new Float64Array(NU), A = new Float64Array(NU);
+  for (let it = 0; it < 4; it++) { if (it) for (const f of F) { const e = Math.abs(res(f)); f.w = f.pe * (e < 1.5 ? 1 : 1.5 / e) * (e > 7 ? .1 : 1); }
+    mult(X, A); R.fill(0); for (const f of F) { const r = -f.y * f.w, c = f.c, n = f.n; R[n] += r * c[0]; R[n + 1] += r * c[1]; R[n + gx] += r * c[2]; R[n + gx + 1] += r * c[3]; R[f.j] -= r; } let rr = 0; for (let i = 0; i < NU; i++) { R[i] -= A[i]; Pp[i] = R[i]; rr += R[i] * R[i]; }
+    for (let k = 0; k < 260 && rr > 1e-5; k++) { mult(Pp, A); let pa = 0; for (let i = 0; i < NU; i++) pa += Pp[i] * A[i]; if (!(pa > 0)) break; const al = rr / pa; let r2 = 0; for (let i = 0; i < NU; i++) { X[i] += al * Pp[i]; R[i] -= al * A[i]; r2 += R[i] * R[i]; } const be = r2 / rr; rr = r2; for (let i = 0; i < NU; i++) Pp[i] = R[i] + be * Pp[i]; } }
+  const r1 = rms(); if (dbg) Object.assign(dbg, { r0, r1, w, h }); if (r0 < .35 || r1 > r0 * .92) return () => 0; // ya estaba recta, o no mejora
+  let mm = 0; for (let i = 0; i < NG; i++) mm = Math.max(mm, Math.abs(X[i])); if (mm > h * .08) return null;
+  const e = (x, y) => { const u = Math.min(gx - 1.001, Math.max(0, x * (gx - 1))), v = Math.min(gy - 1.001, Math.max(0, y * (gy - 1))), i = u | 0, q = v | 0, a = u - i, b = v - q, n = q * gx + i; return ((X[n] * (1 - a) + X[n + 1] * a) * (1 - b) + (X[n + gx] * (1 - a) + X[n + gx + 1] * a) * b) / h; };
+  return (x, y) => { let d = 0; for (let k = 0; k < 4; k++) d = -e(x, y + d); return d; };
+}
+function difuminaX(a, w, h, R) { const o = new Float32Array(a.length); for (let y = 0; y < h; y++) { let s = 0; const b = y * w; for (let x = -R; x < w; x++) { if (x + R < w) s += a[b + x + R]; if (x - R - 1 >= 0) s -= a[b + x - R - 1]; if (x >= 0) o[b + x] = s / (2 * R + 1); } } return o; }
 // ---------- luz de la hoja: cómo se vería el papel sin tinta ----------
 // Se parte de las zonas claramente de papel y se avanza mientras la luz cambie poco a poco (sombra). Un salto brusco es tinta impresa
 // (títulos, cabeceras de tabla): ahí el papel se rellena desde alrededor, y por eso los reflejos dentro de una caja oscura ya no salen blancos.
@@ -779,6 +809,54 @@ function paperLight(d, W, H, pD) {
     for (let k = 0; k < 3; k++) for (let i = 0; i < nb; i++) if (plie[i]) ch[k][i] = Math.min(ch[k][i], m[k][i]); }
   return { ch, B, bw, bh, plie };
 }
+// Lo que queda oscuro tras quitar la luz general y es del tono del papel, sin borde nítido, es relieve de la hoja: se iguala con el papel.
+// Celdas de unos 0,25 mm. Tinta: más estrecha que 1,5 mm (1,25 si es muy pálida) y más oscura que lo que la rodea, maciza, o de color. Una caja gris se reconoce por su contorno: cae de golpe por casi todos los lados.
+function minMax(a, w, h, R, sg) { // ventana deslizante de 2R+1 en horizontal y en vertical (van Herk)
+  const K = 2 * R + 1, o = new Float32Array(a.length), M = Math.max(w, h) + 2 * R + K, f = new Float32Array(M), g = new Float32Array(M), z = -1e9;
+  const pasa = (src, dst, n, m, sa, sb) => { for (let l = 0; l < m; l++) { const T = n + 2 * R; let v = z; for (let i = 0; i < T; i++) { const q = i >= R && i < n + R ? sg * src[l * sb + (i - R) * sa] : z; if (i % K === 0 || q > v) v = q; f[i] = v; } v = z; for (let i = T - 1; i >= 0; i--) { const q = i >= R && i < n + R ? sg * src[l * sb + (i - R) * sa] : z; if (i % K === K - 1 || i === T - 1 || q > v) v = q; g[i] = v; } for (let i = 0; i < n; i++) { const p = g[i], q = f[i + 2 * R]; dst[l * sb + i * sa] = sg * (p > q ? p : q); } } };
+  const t = new Float32Array(a.length); pasa(a, t, w, h, 1, w); pasa(t, o, h, w, w, 1); return o; }
+const engorda = (m, w, h, R) => minMax(m, w, h, R, 1);
+function rellena(a, ok, w, h) { // rellena los huecos desde alrededor, de lo cercano a lo lejano
+  const lv = [{ v: Float32Array.from(a, (z, i) => ok[i] ? z : 0), n: Float32Array.from(ok, z => z ? 1 : 0), w, h }];
+  while (lv[lv.length - 1].w > 2 || lv[lv.length - 1].h > 2) { const p = lv[lv.length - 1], W = Math.max(1, Math.ceil(p.w / 2)), H = Math.max(1, Math.ceil(p.h / 2)), v = new Float32Array(W * H), n = new Float32Array(W * H);
+    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const j = (y >> 1) * W + (x >> 1), i = y * p.w + x; v[j] += p.v[i]; n[j] += p.n[i]; } for (let j = 0; j < v.length; j++) if (n[j] > 1) { v[j] /= n[j]; n[j] = 1; } lv.push({ v, n, w: W, h: H }); }
+  const t = lv[lv.length - 1]; for (let j = 0; j < t.v.length; j++) t.v[j] = t.n[j] ? t.v[j] / t.n[j] : 250;
+  for (let l = lv.length - 2; l >= 0; l--) { const p = lv[l], u = lv[l + 1]; for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const i = y * p.w + x; if (p.n[i] >= 1) continue;
+      const gx = Math.min(u.w - 1, Math.max(0, (x + .5) / 2 - .5)), gy = Math.min(u.h - 1, Math.max(0, (y + .5) / 2 - .5)), a0 = gx | 0, b0 = gy | 0, a1 = Math.min(u.w - 1, a0 + 1), b1 = Math.min(u.h - 1, b0 + 1), fx = gx - a0, fy = gy - b0;
+      p.v[i] += (1 - p.n[i]) * ((u.v[b0 * u.w + a0] * (1 - fx) + u.v[b0 * u.w + a1] * fx) * (1 - fy) + (u.v[b1 * u.w + a0] * (1 - fx) + u.v[b1 * u.w + a1] * fx) * fy); } }
+  return lv[0].v;
+}
+// cuánto se ondula la luz del papel en 4 mm (mediana, o el 30 % más movido si solo hay unas pocas; en %): lisa, menos de 1; arrugada, de 1,2 en adelante
+function ondula(a, w, h) { const v = [], K = 8; for (let y = 20; y < h - 20; y += 2) for (let x = 20; x < w - 20; x += 2) { const j = y * w + x; v.push(Math.max(Math.abs(a[j - K] - 2 * a[j] + a[j + K]), Math.abs(a[j - K * w] - 2 * a[j] + a[j + K * w])) / Math.max(8, a[j]) * 100); } if (!v.length) return 0; const o = Float32Array.from(v).sort(); return Math.max(o[v.length >> 1], o[Math.floor(v.length * .7)] / 1.5); }
+function velo(W, H, n, G, S) {
+  const q = Math.max(1, Math.round(Math.max(W, H) / 1100)), w = Math.ceil(W / q), h = Math.ceil(H / q), N = w * h, md = new Float32Array(N), cr = new Float32Array(N), cb = new Float32Array(N), nn = new Uint16Array(N);
+  for (let y = 0; y < H; y++) { const b = (y / q | 0) * w; for (let x = 0; x < W; x++) { const i = y * W + x, j = b + (x / q | 0), p = i * 4; md[j] += G[i]; cr[j] += n[p] - n[p + 1]; cb[j] += n[p + 2] - n[p + 1]; nn[j]++; } }
+  for (let j = 0; j < N; j++) { md[j] = Math.min(250, md[j] / nn[j]); cr[j] /= nn[j]; cb[j] /= nn[j]; }
+  const ci1 = minMax(minMax(md, w, h, 2, 1), w, h, 2, -1), ci3 = minMax(minMax(md, w, h, 3, 1), w, h, 3, -1), cie = ci3.map((v, j) => v - md[j] > 32 ? v : ci1[j]), gr = new Float32Array(N), tin = new Uint8Array(N), col = new Uint8Array(N);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const j = y * w + x; gr[j] = Math.max(Math.abs(md[j + 1] - md[j - 1]), Math.abs(md[j + w] - md[j - w]), Math.abs(md[j + w + 1] - md[j - w - 1]) * .8, Math.abs(md[j + w - 1] - md[j - w + 1]) * .8); }
+  // un trazo cambia de golpe (en medio milímetro); el fondo de una arruga, no. Desde el borde nítido se sigue hacia lo igual de oscuro, para no dejar hueco un trazo grueso
+  let hay = 0; const Q = new Int32Array(N); { let b = 0, e = 0; for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const j = y * w + x, f = cie[j] - md[j]; if (md[j] < 95 || f > 13 && Math.max(gr[j], gr[j - 1], gr[j + 1], gr[j - w], gr[j + w]) > f * .62) { tin[j] = 1; Q[e++] = j; } }
+    while (b < e) { const j = Q[b++], x = j % w; for (const k of [x > 0 ? j - 1 : -1, x < w - 1 ? j + 1 : -1, j - w, j + w]) if (k >= 0 && k < N && !tin[k] && cie[k] - md[k] > 13 && md[k] <= md[j] + 6) { tin[k] = 1; Q[e++] = k; } } }
+  const ink = engorda(tin, w, h, 1), pa = Float32Array.from(ink, v => 1 - v), pb = boxBlur(pa, w, h, 2), sr = boxBlur(cr.map((v, j) => v * pa[j]), w, h, 2), sb = boxBlur(cb.map((v, j) => v * pa[j]), w, h, 2);
+  for (let j = 0; j < N; j++) if (pb[j] > .15) { const a = sr[j] / pb[j], b = sb[j] / pb[j]; if (Math.max(Math.abs(a), Math.abs(b), Math.abs(a - b)) > 13) col[j] = 1; }
+  const color = engorda(col, w, h, 2), mac = minMax(Float32Array.from(md, v => v < 125 ? 1 : 0), w, h, 7, -1), maciza = engorda(mac, w, h, 12); // maciza: fotos, logotipos y cajas negras, con su contorno
+  const luz = boxBlur(rellena(md, ink.map(v => 1 - v), w, h), w, h, 1), pal = new Uint8Array(N); for (let j = 0; j < N; j++) if (luz[j] < 238) pal[j] = 1;
+  // cada mancha pálida: ¿arruga o algo impreso?
+  const lab = new Uint8Array(N), quita = new Uint8Array(N); for (let s0 = 0; s0 < N; s0++) { if (!pal[s0] || lab[s0]) continue; let b = 0, e = 0; Q[e++] = s0; lab[s0] = 1; let nc = 0, nm = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
+    while (b < e) { const j = Q[b++], x = j % w, y = j / w | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (color[j]) nc++; if (maciza[j]) nm++; for (const k of [x > 0 ? j - 1 : -1, x < w - 1 ? j + 1 : -1, y > 0 ? j - w : -1, y < h - 1 ? j + w : -1]) if (k >= 0 && pal[k] && !lab[k]) { lab[k] = 1; Q[e++] = k; } }
+    const v = []; for (let i = 0; i < e; i += Math.max(1, e >> 9)) v.push(luz[Q[i]]); v.sort((a, c) => a - c); const D = 250 - v[v.length >> 2]; let per = 0, niti = 0, tinta = 0;
+    for (let i = 0; i < e; i++) { const j = Q[i], x = j % w, y = j / w | 0; if (x < 2 || y < 2 || x > w - 3 || y > h - 3 || pal[j - 1] && pal[j + 1] && pal[j - w] && pal[j + w]) continue; per++; let g = 0, t = 0; for (let r = -2; r <= 2; r++) for (let z = -2; z <= 2; z++) { const k = j + r * w + z; if (k < 0 || k >= N) continue; if (gr[k] > g) g = gr[k]; if (tin[k]) t = 1; } if (t) tinta++; else if (g > Math.max(12, D * .6)) niti++; }
+    const libre = per - tinta, plano = v[Math.floor(v.length * .7)] - v[Math.floor(v.length * .25)] < Math.max(5, D * .22); velo.log && velo.log.push([e, Math.round(D), per, tinta, +(niti / Math.max(1, libre)).toFixed(2), v[Math.floor(v.length * .7)] - v[Math.floor(v.length * .25)] | 0, +(nc / e).toFixed(2), +(nm / e).toFixed(2), plano, Q[0] % w, Q[0] / w | 0]);
+    if (nc > e * .3 || nm > e * .3 || Math.max(x1 - x0, y1 - y0) < 13 || D > 22 && (libre > per * .25 ? niti > libre * (plano ? .6 : .93) : plano && e > 300)) continue; // lo pequeño y suelto puede ser un punto o una tilde
+    for (let i = 0; i < e; i++) { const j = Q[i]; if (!color[j] && !maciza[j]) { quita[j] = 1; hay++; } } }
+  if (!hay) return false; { const g = engorda(quita, w, h, 4); for (let j = 0; j < N; j++) if (g[j] && luz[j] < 249 && !color[j] && !maciza[j] && !(pal[j] && !quita[j])) quita[j] = 1; }
+  const L = boxBlur(Float32Array.from(luz, (v, j) => quita[j] ? 250 / Math.max(90, v) : 1), w, h, 1), K = Float32Array.from(L, (v, j) => quita[j] ? Math.max(v, 250 / Math.max(90, luz[j])) : v);
+  for (let cy = 0; cy < h; cy++) for (let cx = 0; cx < w; cx++) { const j = cy * w + cx; let t = false; for (const k of [j, j - 1, j + 1, j - w, j + w, j - w - 1, j - w + 1, j + w - 1, j + w + 1]) if (k >= 0 && k < N && K[k] > 1.003) { t = true; break; } if (!t) continue;
+    for (let y = cy * q, y9 = Math.min(H, y + q); y < y9; y++) { const gy = Math.min(h - 1, Math.max(0, (y + .5) / q - .5)), y0 = gy | 0, y1 = Math.min(h - 1, y0 + 1), fy = gy - y0;
+      for (let x = cx * q, x9 = Math.min(W, x + q); x < x9; x++) { const gx = Math.min(w - 1, Math.max(0, (x + .5) / q - .5)), x0 = gx | 0, x1 = Math.min(w - 1, x0 + 1), fx = gx - x0, k = (K[y0 * w + x0] * (1 - fx) + K[y0 * w + x1] * fx) * (1 - fy) + (K[y1 * w + x0] * (1 - fx) + K[y1 * w + x1] * fx) * fy, i = y * W + x, p = i * 4;
+        G[i] *= k; for (let c = 0; c < 3; c++) n[p + c] = Math.min(255, n[p + c] * k); S[i] *= k; } } }
+  return true;
+}
 function prepData(c, scale) {
   const W = c.width, H = c.height, N = W * H, d = c.px || c.getContext('2d').getImageData(0, 0, W, H).data, r = Math.max(1, Math.round((scale || 1) * 1.1));
   const pD = wTry(() => { wx.inicio(); return wPut(d); }) || 0, { ch, B, bw, bh, plie } = paperLight(d, W, H, pD);
@@ -805,13 +883,15 @@ function prepData(c, scale) {
     const bl = boxBlur(boxBlur(G, W, H, r), W, H, r); S = r > 1 ? boxBlur(G, W, H, 1) : Float32Array.from(G);
     for (let i = 0; i < N; i++) S[i] += SHARP * (S[i] - bl[i]);
   }
-  if (!fast) for (let y = 0; y < H; y++) { const by = (y / B2 | 0) * gw; for (let x = 0; x < W; x++) { const j = by + (x / B2 | 0), v = S[y * W + x]; if (v < lo[j]) lo[j] = v; if (v > up[j]) up[j] = v; av[j] += v; } }
+  const vl = ondula(ch[1], bw, bh) >= 1.1 && velo(W, H, n, G, S); // solo en hojas arrugadas: si el papel es liso, un gris suelto es tinta tenue y no se toca
+  if (vl) { lo.fill(255); up.fill(0); av.fill(0); }
+  if (!fast || vl) for (let y = 0; y < H; y++) { const by = (y / B2 | 0) * gw; for (let x = 0; x < W; x++) { const j = by + (x / B2 | 0), v = S[y * W + x]; if (v < lo[j]) lo[j] = v; if (v > up[j]) up[j] = v; av[j] += v; } }
   for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) av[y * gw + x] /= Math.min(B2, W - x * B2) * Math.min(B2, H - y * B2);
   const ex = new Float32Array(gw * gh), ux = new Float32Array(gw * gh); for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let v = 255, u = 0; for (let q = Math.max(0, y - 2); q <= Math.min(gh - 1, y + 2); q++) for (let z = Math.max(0, x - 2); z <= Math.min(gw - 1, x + 2); z++) { v = Math.min(v, lo[q * gw + z]); u = Math.max(u, up[q * gw + z]); } ex[y * gw + x] = Math.max(0, v); ux[y * gw + x] = Math.min(255, u); }
-  return { W, H, n, G, S, enPlie: (x, y) => plie[Math.min(bh - 1, y / B | 0) * bw + Math.min(bw - 1, x / B | 0)], mask: borderMask(G, W, H), scale: scale || 1, B2, gw, gh, lo: boxBlur(ex, gw, gh, 1), up: boxBlur(ux, gw, gh, 1), av: boxBlur(av, gw, gh, 2) };
+  return { W, H, n, G, S, enPlie: (x, y) => plie[Math.min(bh - 1, y / B | 0) * bw + Math.min(bw - 1, x / B | 0)], mask: borderMask(G, W, H, d, c.falta), scale: scale || 1, B2, gw, gh, lo: boxBlur(ex, gw, gh, 1), up: boxBlur(ux, gw, gh, 1), av: boxBlur(av, gw, gh, 2) };
 }
 const SHARP = 1.5;
-function borderMask(G, W, H) {
+function borderMask(G, W, H, d, fc) {
   const m = new Uint8Array(W * H), band = Math.max(6, Math.round(Math.min(W, H) * .04)), q = new Int32Array(W * H); let qs = 0, qe = 0;
   const inB = (x, y) => x < band || y < band || x >= W - band || y >= H - band;
   const push = i => { if (!m[i] && G[i] < 205) { m[i] = 1; q[qe++] = i; } };
@@ -820,6 +900,19 @@ function borderMask(G, W, H) {
   while (qs < qe) { const i = q[qs++], x = i % W, y = (i / W) | 0;
     if (x > 0 && inB(x - 1, y)) push(i - 1); if (x < W - 1 && inB(x + 1, y)) push(i + 1);
     if (y > 0 && inB(x, y - 1)) push(i - W); if (y < H - 1 && inB(x, y + 1)) push(i + W); }
+  if (fc) { // esquinas fuera de la foto: desde el papel añadido, se quita la mesa que asoma pegada a él
+    const es = i => d[i * 4] === fc[0] && d[i * 4 + 1] === fc[1] && d[i * 4 + 2] === fc[2], z = new Uint8Array(W * H), a = new Int32Array(W * H); let s = 0, e = 0; const mete = i => { if (!z[i] && es(i)) { z[i] = 1; a[e++] = i; } };
+    for (let x = 0; x < W; x++) { mete(x); mete((H - 1) * W + x); } for (let y = 0; y < H; y++) { mete(y * W); mete(y * W + W - 1); } while (s < e) { const i = a[s++], x = i % W; if (x) mete(i - 1); if (x < W - 1) mete(i + 1); if (i >= W) mete(i - W); if (i + W < W * H) mete(i + W); }
+    if (e > W * H * .0005) { // solo tiras finas y largas de mesa: una letra o una cabecera que llega al corte de la foto se queda
+      const DB = new Int16Array(W * H).fill(32767), Q = new Int32Array(W * H), lim = Math.min(W, H) * .025, largo = Math.min(W, H) * .05; let b = 0, f = 0;
+      const vec = (i, fn) => { const x = i % W; if (x) fn(i - 1); if (x < W - 1) fn(i + 1); if (i >= W) fn(i - W); if (i + W < W * H) fn(i + W); };
+      for (let k = 0; k < e; k++) { DB[a[k]] = 0; Q[f++] = a[k]; }
+      while (b < f) { const i = Q[b++]; if (DB[i] > lim) break; vec(i, j => { if (DB[j] === 32767) { DB[j] = DB[i] + 1; Q[f++] = j; } }); }
+      const tira = []; for (let k = e; k < f; k++) if (DB[Q[k]] === 1) tira.push(Q[k]);
+      for (const i1 of tira) { if (z[i1] || G[i1] >= 205) continue; let p = 0, r = 0, hondo = 0, x0 = W, x1 = 0, y0 = H, y1 = 0; const C = Q; C[r++] = i1; z[i1] = 2;
+        while (p < r) { const i = C[p++], x = i % W, y = i / W | 0; if (DB[i] > hondo) hondo = DB[i]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; vec(i, j => { if (!z[j] && G[j] < 205) { z[j] = 2; C[r++] = j; } }); }
+        if (hondo <= lim && Math.max(x1 - x0, y1 - y0) >= largo) for (let k = 0; k < r; k++) if (!m[C[k]]) { m[C[k]] = 1; q[qe++] = C[k]; } }
+    } }
   const mg = Math.max(2, Math.round(Math.min(W, H) * .004)); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x < mg || y < mg || x >= W - mg || y >= H - mg) m[y * W + x] = 1; else if (x === mg && y >= mg && y < H - mg) x = W - mg - 1;
   for (let r = 0; r < 3; r++) { const add = [];
     for (let j = 0; j < qe; j++) { const i = q[j], x = i % W, y = (i / W) | 0;
