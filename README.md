@@ -12,7 +12,7 @@ Toda la app está en [`index.html`](index.html). Se usa desde el navegador y tam
 - **Aplana** hojas dobladas, curvadas u onduladas siguiendo el contorno del papel, los renglones y las líneas impresas.
 - **Endereza y gira** la página para que el texto quede horizontal y del derecho.
 - **Quita sombras, la marca de los pliegues y el sombreado de las arrugas** y deja el fondo blanco. En una hoja arrugada, un relleno gris claro impreso también puede quedar blanco; su texto se conserva.
-- **Arrugas dudosas:** al editar una página, el botón **Arrugas** señala las que no se atreve a borrar sola. Se tocan las que sobran o se pasa el dedo por otras; el texto se respeta salvo que se desmarque esa opción.
+- **Arrugas dudosas, motas y grietas:** al editar una página, el botón **Arrugas** señala las marcas que no se atreve a borrar sola. Se tocan las que sobran o se pasa el dedo por otras; el texto se respeta salvo que se desmarque esa opción.
 - **En Fotocopia**, borra la cuadrícula o las líneas del cuaderno, repasa los bordes claros de las tablas y convierte las fotos en trama de puntos.
 - **Escanea por lotes:** se eligen varias fotos y se procesan solas, una tras otra.
 - **Cámara continua:** muestra el contorno de la hoja en directo, avisa si falta luz o hay que acercarse y puede disparar sola en cada hoja.

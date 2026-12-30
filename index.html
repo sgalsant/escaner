@@ -1131,7 +1131,29 @@ function dudas(P, sal) { // sal: la página como se ve ahora, sin recortar; solo
     const nit = sg / e, col = sc / e; if (nit > 12 || col > 10) continue; // borde nítido o color: es tinta
     const z = Math.max(w, h), S = new Set(), p = []; for (let i = 0; i < e; i++) { const x = Q[i] % w, y = Q[i] / w | 0, k = (y >> 1) * w + (x >> 1); if (S.has(k)) continue; S.add(k); p.push(+(((x >> 1) * 2 + 1) / w).toFixed(4), +(((y >> 1) * 2 + 1) / h).toFixed(4)); }
     out.push({ ve, nit, col, box: [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h], m: { t: 'm', r: +(2.7 / z).toFixed(5), p } }); }
-  return out.sort((a, b) => b.ve - a.ve).slice(0, 40);
+  return [...out.sort((a, b) => b.ve - a.ve).slice(0, 40), ...motas(P, d, w, h)];
+}
+// Suciedad oscura en celdas de 0,25 mm: puntos sueltos lejos de todo y grietas (hilera inclinada de muchos trocitos). Los puntos en fila, los de una frase y lo que está junto a la letra no se proponen
+function motas(P, d, w, h) {
+  const N = w * h, osc = new Uint8Array(N), lab = new Int32Array(N), Q = new Int32Array(N), C = [], { md } = celdas(P); for (let j = 0; j < N; j++) if (d[j * 4 + 1] < 222 && md[j] < 243) osc[j] = 1;
+  for (let s = 0; s < N; s++) { if (!osc[s] || lab[s]) continue; const id = C.length + 1, c = { x0: w, x1: 0, y0: h, y1: 0, n: 0, p: null, mi: 255, col: 0 }; let b = 0, e = 0; Q[e++] = s; lab[s] = id;
+    while (b < e) { const j = Q[b++], x = j % w, y = j / w | 0, i = j * 4; if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x; if (y < c.y0) c.y0 = y; if (y > c.y1) c.y1 = y; c.mi = Math.min(c.mi, d[i + 1]); c.col = Math.max(c.col, Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]));
+      for (let v = Math.max(0, y - 1); v <= Math.min(h - 1, y + 1); v++) for (let u = Math.max(0, x - 1); u <= Math.min(w - 1, x + 1); u++) { const k = v * w + u; if (osc[k] && !lab[k]) { lab[k] = id; Q[e++] = k; } } }
+    c.n = e; c.p = e < 260 ? Q.slice(0, e) : null; c.l = Math.max(c.x1 - c.x0, c.y1 - c.y0) + 1; c.k = C.length; C.push(c); }
+  // vecinas: qué otras manchas hay a menos de R celdas de la caja
+  const cerca = (c, R, fn) => { for (let y = Math.max(0, c.y0 - R); y <= Math.min(h - 1, c.y1 + R); y++) for (let x = Math.max(0, c.x0 - R); x <= Math.min(w - 1, c.x1 + R); x++) { const l = lab[y * w + x]; if (l && l - 1 !== c.k) fn(C[l - 1]); } };
+  const marca = (L, tipo) => { const S = new Set(), p = []; let x0 = w, x1 = 0, y0 = h, y1 = 0; for (const c of L) { x0 = Math.min(x0, c.x0); x1 = Math.max(x1, c.x1); y0 = Math.min(y0, c.y0); y1 = Math.max(y1, c.y1); for (const j of c.p) { const x = j % w, y = j / w | 0, k = (y >> 1) * w + (x >> 1); if (S.has(k)) continue; S.add(k); p.push(+(((x >> 1) * 2 + 1) / w).toFixed(4), +(((y >> 1) * 2 + 1) / h).toFixed(4)); } }
+    return { tipo, ve: p.length, box: [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h], m: { t: 'm', r: +(2.7 / Math.max(w, h)).toFixed(5), p } }; };
+  const out = [], usado = new Uint8Array(C.length);
+  for (const c0 of C) { if (usado[c0.k] || !c0.p || c0.l > 14 || c0.col > 60) continue; const L = [c0], ya = new Set([c0.k]); let malo = false; // grieta
+    for (let i = 0; i < L.length && !malo && L.length < 80; i++) cerca(L[i], 7, v => { if (ya.has(v.k)) return; ya.add(v.k); if (!v.p || v.l > 36 || v.col > 60) malo = true; else L.push(v); });
+    if (malo || L.length < 6) continue; let x0 = w, x1 = 0, y0 = h, y1 = 0, n = 0, mx = 0, sx = 0, sy = 0, xx = 0, yy = 0, xy = 0; for (const c of L) { x0 = Math.min(x0, c.x0); x1 = Math.max(x1, c.x1); y0 = Math.min(y0, c.y0); y1 = Math.max(y1, c.y1); mx = Math.max(mx, c.l); for (const j of c.p) { const x = j % w, y = j / w | 0; n++; sx += x; sy += y; xx += x * x; yy += y * y; xy += x * y; } }
+    const lg = Math.hypot(x1 - x0, y1 - y0); sx /= n; sy /= n; xx = xx / n - sx * sx; yy = yy / n - sy * sy; xy = xy / n - sx * sy; const t = (xx + yy) / 2, r = Math.hypot((xx - yy) / 2, xy), an = Math.abs(Math.atan2(2 * xy, xx - yy) * 90 / Math.PI);
+    if (lg < 20 || mx > lg * .5 || Math.sqrt(Math.max(.3, t - r) / (t + r)) > .3 || an < 12 || an > 80) continue; // gruesa, corta, en horizontal o a plomo: puede ser letra o la raya de una tabla
+    for (const c of L) usado[c.k] = 1; out.push(marca(L, 'grieta')); }
+  const P0 = C.filter(c => !usado[c.k] && c.p && c.l <= 5 && c.col < 60 && c.mi < 205 && c.x0 > 3 && c.y0 > 3 && c.x1 < w - 4 && c.y1 < h - 4), sol = P0.filter(c => { let ok = true; cerca(c, 13, v => { if (v.l > 5) ok = false; }); return ok; });
+  const fila = sol.filter(c => { let a = 0, b = 0; for (const v of sol) if (v !== c) { if (Math.abs(v.y0 - c.y0) < 2 && Math.abs(v.x0 - c.x0) < 60) a++; if (Math.abs(v.x0 - c.x0) < 2 && Math.abs(v.y0 - c.y0) < 60) b++; } return a < 2 && b < 2; }); // línea de puntos o rejilla
+  if (fila.length <= 80) for (const c of fila) out.push(marca([c], 'mota')); return out;
 }
 // dibuja la forma de una marca en un lienzo de w × h
 function formaMarca(x, m, w, h) {
@@ -1552,7 +1574,7 @@ function arrDibuja() {
   // las borradas llevan un visto: el color no es la única señal
   x.strokeStyle = '#fff'; x.lineCap = x.lineJoin = 'round'; const R = 6.5 * e / z1;
   for (const m of st.fx.arr) { const c = arrCaja(m), X = Math.min(v.width - R, Math.max(R, ((c[0] + c[2]) / 2 - k[0]) * W)), Y = Math.min(v.height - R, Math.max(R, ((c[1] + c[3]) / 2 - k[1]) * H)); if (m.t === 't') continue; x.beginPath(); x.arc(X, Y, R, 0, 7); x.fillStyle = '#1d7a3d'; x.fill(); x.lineWidth = R * .3; x.beginPath(); x.moveTo(X - R * .45, Y); x.lineTo(X - R * .1, Y + R * .36); x.lineTo(X + R * .48, Y - R * .36); x.stroke(); }
-  const n = pend.length, q = arr.prop.length; $('#arrT').textContent = q ? (n ? `${n} ${n === 1 ? 'marca dudosa' : 'marcas dudosas'}. Toca las que quieras borrar, o pasa el dedo por otras.` : 'Todas las propuestas están borradas. Toca una para recuperarla, o pasa el dedo por otras.') : 'No veo arrugas claras. Pasa el dedo por lo que quieras borrar.'; const ul = st.fx.arr[st.fx.arr.length - 1]; if (ul && ul.t === 't' && ul.s) $('#arrT').textContent = 'Si ha quedado algo, desmarca «Respetar el texto» y repásalo.';
+  const n = pend.length, q = arr.prop.length; $('#arrT').textContent = q ? (n ? `${n} ${n === 1 ? 'marca dudosa' : 'marcas dudosas'}: arrugas, motas y grietas. Toca las que quieras borrar, o pasa el dedo por otras.` : 'Todas las propuestas están borradas. Toca una para recuperarla, o pasa el dedo por otras.') : 'No veo arrugas claras. Pasa el dedo por lo que quieras borrar.'; const ul = st.fx.arr[st.fx.arr.length - 1]; if (ul && ul.t === 't' && ul.s) $('#arrT').textContent = 'Si ha quedado algo, desmarca «Respetar el texto» y repásalo.';
   $('#arrA').textContent = n || !q ? 'Borrar todas' : 'Recuperar'; $('#arrA').disabled = !q; $('#arrU').disabled = !arr.pas.length;
 }
 function arrCambia(f) { arr.pas.push(st.fx.arr.slice()); if (arr.pas.length > 60) arr.pas.shift(); f(); arrVe(); }
